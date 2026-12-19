@@ -2,15 +2,7 @@
 
 import React, { useState } from "react";
 import { useFinancialStore } from "@/context/financial-store";
-import {
-  Download,
-  HardDriveDownload,
-  Clock,
-  X,
-  ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
-} from "lucide-react";
+import { Download, Clock, X, CheckCircle2, HardDriveDownload } from "lucide-react";
 
 export const BackupReminderBanner: React.FC = () => {
   const {
@@ -32,89 +24,78 @@ export const BackupReminderBanner: React.FC = () => {
     setDownloadedToast(true);
     setTimeout(() => {
       setDownloadedToast(false);
-    }, 4000);
+    }, 3500);
   };
 
-  // Calculate human readable relative time
-  let timeLabel = "Never backed up yet";
-  let isOverdue = true;
-
+  let timeLabel = "Never backed up";
   if (lastBackupExportedAt) {
     const days = Math.floor(
       (Date.now() - new Date(lastBackupExportedAt).getTime()) / (1000 * 60 * 60 * 24)
     );
     if (days <= 0) {
       timeLabel = "Backed up today";
-      isOverdue = false;
     } else if (days === 1) {
       timeLabel = "Backed up 1 day ago";
-      isOverdue = false;
     } else {
-      timeLabel = `Backed up ${days} days ago`;
-      isOverdue = days >= 14;
+      timeLabel = `Last backup ${days}d ago`;
     }
   }
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-amber-300/60 dark:border-amber-500/40 bg-gradient-to-r from-amber-50 via-orange-50 to-amber-100/70 dark:from-amber-950/40 dark:via-slate-900 dark:to-orange-950/30 p-3.5 sm:p-4 text-slate-900 dark:text-slate-100 shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex items-start gap-3">
-          <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shrink-0 shadow-sm mt-0.5">
-            <HardDriveDownload className="w-4.5 h-4.5 stroke-[2.5]" />
+    <div
+      role="status"
+      className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#F0A44B]/40 bg-[#F0A44B]/[0.07] dark:bg-[#F0A44B]/[0.09] text-xs"
+    >
+      <div className="flex items-center gap-2.5 min-w-0">
+        <span className="w-7 h-7 rounded-lg bg-[#F0A44B]/15 text-[#B87119] dark:text-[#F0A44B] flex items-center justify-center shrink-0">
+          {downloadedToast ? (
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#16A47B]" />
+          ) : (
+            <HardDriveDownload className="w-3.5 h-3.5" />
+          )}
+        </span>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-semibold text-fna-text">
+              {downloadedToast ? "Backup downloaded" : "Save a local backup"}
+            </span>
+            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F0A44B]/15 text-[#9C5E12] dark:text-[#F5B971]">
+              {timeLabel}
+            </span>
           </div>
-
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-xs sm:text-sm font-black text-amber-950 dark:text-amber-300 flex items-center gap-1.5">
-                Protect Your Data: Save a Local Backup
-              </h3>
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/70 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">
-                {timeLabel}
-              </span>
-            </div>
-
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-              Your financial data stays exclusively on this device. Download a private JSON copy so you never lose your progress if browser data is cleared.
-            </p>
-
-            {downloadedToast && (
-              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400 pt-1 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Backup file downloaded successfully!</span>
-              </div>
-            )}
-          </div>
+          <p className="text-[11px] text-fna-subtext truncate">
+            Your data is stored on this device. Export a JSON copy to keep it safe.
+          </p>
         </div>
-
-        {/* Dismiss cross */}
-        <button
-          type="button"
-          onClick={dismissBackupReminder}
-          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10 transition-colors shrink-0"
-          title="Dismiss reminder for now"
-        >
-          <X className="w-4 h-4" />
-        </button>
       </div>
 
-      {/* Action Buttons Row */}
-      <div className="flex items-center justify-end gap-2 pt-2.5 mt-1 border-t border-amber-200/60 dark:border-amber-900/50">
+      <div className="flex items-center gap-1.5 shrink-0 pl-9 sm:pl-0">
         <button
           type="button"
           onClick={() => snoozeBackupReminder(7)}
-          className="px-3 py-1.5 rounded-xl text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-amber-100/60 dark:hover:bg-slate-800 transition-colors flex items-center gap-1 cursor-pointer"
+          className="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-fna-subtext hover:text-fna-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
         >
-          <Clock className="w-3.5 h-3.5" />
+          <Clock className="w-3 h-3" />
           <span>Remind in 7 days</span>
         </button>
 
         <button
           type="button"
           onClick={handleDownload}
-          className="px-3.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+          className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#171D35] hover:bg-[#232B4C] dark:bg-[#F0A44B] dark:hover:bg-[#E09438] text-white dark:text-[#171D35] transition-colors inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
         >
-          <Download className="w-3.5 h-3.5" />
-          <span>Download Backup (.json)</span>
+          <Download className="w-3 h-3" />
+          <span>Download Backup (JSON)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={dismissBackupReminder}
+          className="p-1.5 rounded-lg text-fna-muted hover:text-fna-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+          title="Dismiss reminder"
+          aria-label="Dismiss backup reminder"
+        >
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
     </div>

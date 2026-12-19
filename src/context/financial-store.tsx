@@ -20,6 +20,7 @@ import { encryptPayload, decryptPayload, EncryptedSyncPayload } from "@/lib/sync
 type TabType = "dashboard" | "wizard" | "shortfall" | "priorities" | "simulator" | "vault";
 
 export type ThemeMode = "system" | "light" | "dark";
+export type RecommendationActionState = "active" | "completed" | "reviewed" | "dismissed";
 
 export interface SyncConfig {
   syncId: string;
@@ -137,6 +138,11 @@ interface FinancialStoreContextType {
   setSafetySubTab: (tab: SafetySubTab) => void;
   goalsSubTab: GoalsSubTab;
   setGoalsSubTab: (tab: GoalsSubTab) => void;
+
+  // Recommendation Action Tracking (stored in dedicated localStorage key)
+  recommendationStates: Record<string, RecommendationActionState>;
+  setRecommendationState: (id: string, state: RecommendationActionState) => void;
+  clearRecommendationStates: () => void;
 }
 
 const STORAGE_KEY = "fna_user_profile_v1";
@@ -147,6 +153,7 @@ const LAST_BACKUP_KEY = "fna_last_backup_exported_at_v1";
 const BACKUP_SNOOZED_KEY = "fna_backup_reminder_snoozed_v1";
 const THEME_KEY = "fna_theme_mode_v1";
 const PRIVACY_KEY = "fna_privacy_mode_v1";
+const RECOMMENDATION_STATES_KEY = "fna_recommendation_states_v1";
 
 const FinancialStoreContext = createContext<FinancialStoreContextType | undefined>(undefined);
 
@@ -173,8 +180,11 @@ export function FinancialStoreProvider({ children }: { children: ReactNode }) {
   const [isSamplePreset, setIsSamplePreset] = useState<boolean>(true);
   const [isWelcomeGuideDismissed, setIsWelcomeGuideDismissed] = useState<boolean>(false);
 
-  // Theme Mode State
-  const [themeMode, setThemeModeState] = useState<ThemeMode>("system");
+  // Theme Mode State (default to light for clean wealth-management palette)
+  const [themeMode, setThemeModeState] = useState<ThemeMode>("light");
+
+  // Recommendation Action Tracking State
+  const [recommendationStates, setRecommendationStates] = useState<Record<string, RecommendationActionState>>({});
 
   // Face-to-Face Privacy Shield State
   const [isPrivacyMode, setIsPrivacyModeState] = useState<boolean>(false);
@@ -247,6 +257,18 @@ export function FinancialStoreProvider({ children }: { children: ReactNode }) {
 
       if (savedTheme && (savedTheme === "light" || savedTheme === "dark" || savedTheme === "system")) {
         setThemeModeState(savedTheme);
+      }
+
+      const savedRecStates = localStorage.getItem(RECOMMENDATION_STATES_KEY);
+      if (savedRecStates) {
+        try {
+          const parsedRec = JSON.parse(savedRecStates);
+          if (parsedRec && typeof parsedRec === "object") {
+            setRecommendationStates(parsedRec);
+          }
+        } catch (e) {
+          console.warn("Could not parse recommendation states:", e);
+        }
       }
 
       if (savedLastBackup) {
@@ -638,9 +660,36 @@ export function FinancialStoreProvider({ children }: { children: ReactNode }) {
 
   const openDividendSnowball = () => {
     setDashboardMainTab("invest");
+    setDashboardFocusArea("invest");
     setDashboardInvestSubTab("dividends");
     setActiveTab("dashboard");
   };
+
+  const setRecommendationState = useCallback((id: string, state: RecommendationActionState) => {
+    setRecommendationStates((prev) => {
+      const next = { ...prev };
+      if (state === "active") {
+        delete next[id];
+      } else {
+        next[id] = state;
+      }
+      try {
+        localStorage.setItem(RECOMMENDATION_STATES_KEY, JSON.stringify(next));
+      } catch (e) {
+        console.error("Failed to save recommendation states:", e);
+      }
+      return next;
+    });
+  }, []);
+
+  const clearRecommendationStates = useCallback(() => {
+    setRecommendationStates({});
+    try {
+      localStorage.removeItem(RECOMMENDATION_STATES_KEY);
+    } catch (e) {
+      console.error("Failed to clear recommendation states:", e);
+    }
+  }, []);
 
   const handleSetWelcomeGuideDismissed = (dismissed: boolean) => {
     setIsWelcomeGuideDismissed(dismissed);
@@ -1209,6 +1258,11 @@ export function FinancialStoreProvider({ children }: { children: ReactNode }) {
         returnFocusArea,
         setReturnFocusArea,
         returnToFocusArea,
+
+        // Recommendation Action Tracking
+        recommendationStates,
+        setRecommendationState,
+        clearRecommendationStates,
       }}
     >
       {children}

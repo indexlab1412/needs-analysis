@@ -29,7 +29,21 @@ const config: Config = {
           500: "#10b981",
           600: "#059669",
           700: "#047857",
-        }
+        },
+        fna: {
+          navy: "#171D35",
+          indigo: "#5148D8",
+          success: "#16A47B",
+          warning: "#F0A44B",
+          error: "#D9534F",
+          bg: "var(--bg-main)",
+          card: "var(--bg-card)",
+          surface: "var(--bg-secondary)",
+          border: "var(--border-subtle)",
+          text: "var(--text-primary)",
+          subtext: "var(--text-secondary)",
+          muted: "var(--text-muted)",
+        },
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],

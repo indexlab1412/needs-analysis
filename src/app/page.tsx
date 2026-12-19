@@ -33,9 +33,9 @@ export default function Home() {
 
   if (!mounted || !isInitialized) {
     return (
-      <main className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center justify-center p-4">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-3">
+      <main className="min-h-screen bg-fna-bg flex flex-col items-center justify-center p-4">
+        <div className="w-7 h-7 border-[3px] border-[#5148D8] border-t-transparent rounded-full animate-spin" />
+        <span className="text-xs font-medium text-fna-subtext mt-3">
           Loading Financial Engine...
         </span>
       </main>
@@ -43,12 +43,12 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col">
-      {/* Mobile-Optimized Top App Bar */}
+    <main className="min-h-screen bg-fna-bg flex flex-col">
+      {/* Unified Primary, Secondary & Mobile Navigation */}
       <MobileHeader />
 
-      {/* Main Responsive View Container (Full monitor canvas on desktop) */}
-      <div className="flex-1 max-w-[1920px] w-full mx-auto px-3 sm:px-6 md:px-8 lg:px-10 xl:px-12 py-4 sm:py-6">
+      {/* Main Responsive View Container */}
+      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
         {activeTab === "dashboard" && <DashboardView />}
         {activeTab === "shortfall" && <ShortfallView />}
         {activeTab === "priorities" && <PriorityPlannerView />}

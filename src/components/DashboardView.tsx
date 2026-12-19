@@ -23,6 +23,12 @@ import { InvestmentReturnCalculatorModal } from "./InvestmentReturnCalculatorMod
 import { DividendSnowballView } from "./DividendSnowballView";
 import { GettingStartedBanner } from "./GettingStartedBanner";
 import { BackupReminderBanner } from "./BackupReminderBanner";
+import { DashboardHeader } from "./dashboard/DashboardHeader";
+import { FinancialSnapshot } from "./dashboard/FinancialSnapshot";
+import { FinancialInsights, deriveContextualInsight } from "./dashboard/FinancialInsights";
+import { RecommendedActions } from "./dashboard/RecommendedActions";
+import { FinancialAreaOverview } from "./dashboard/FinancialAreaOverview";
+import { PlanningConfiguration } from "./dashboard/PlanningConfiguration";
 import { CollapsibleSection } from "./ui/CollapsibleSection";
 import { NumericInput } from "./ui/NumericInput";
 import {
@@ -178,150 +184,64 @@ export const DashboardView: React.FC = () => {
     setIsFormulaModalOpen(true);
   };
 
-  // Focus Area Definitions
-  const focusAreas: {
-    id: DashboardFocusArea;
-    label: string;
-    shortLabel: string;
-    icon: any;
-    color: string;
-    accentBg: string;
-    accentBorder: string;
-    primaryMetric: string;
-    secondaryMetric: string;
-    statusBadge: string;
-    subpagesLabel: string;
-    formulaKey: FormulaKey;
-    wizardStep: number;
-  }[] = [
-    {
-      id: "cashflow",
-      label: "Monthly Cashflow & Spending",
-      shortLabel: "Cashflow",
-      icon: Zap,
-      color: "text-amber-600 dark:text-amber-400",
-      accentBg: "bg-amber-500/10",
-      accentBorder: "border-amber-500/30",
-      primaryMetric: `+${formatCurrency(cashFlow.monthlyNetSavings, currency, 0, isPrivacyMode)}/mo`,
-      secondaryMetric: `${cashFlow.savingsRatePercentage}% of income saved`,
-      statusBadge: cashFlow.savingsRatePercentage >= 20 ? "Healthy Savings" : "Tight Buffer",
-      subpagesLabel: "Paycheck Split • Spending Audit • Check-In",
-      formulaKey: "savings_rate",
-      wizardStep: 2,
-    },
-    {
-      id: "net_worth",
-      label: "Net Worth, Assets & Loans",
-      shortLabel: "Net Worth",
-      icon: Wallet,
-      color: "text-emerald-600 dark:text-emerald-400",
-      accentBg: "bg-emerald-500/10",
-      accentBorder: "border-emerald-500/30",
-      primaryMetric: formatCurrency(netWorth.netWorth, currency, 0, isPrivacyMode),
-      secondaryMetric: `Assets: ${formatCurrency(netWorth.totalAssets, currency, 0, isPrivacyMode)} • Debts: ${formatCurrency(netWorth.totalLiabilities, currency, 0, isPrivacyMode)}`,
-      statusBadge: netWorth.netWorth >= 0 ? "Positive Equity" : "Debt Heavy",
-      subpagesLabel: "Balance Sheet • Loan Run-Down • Refinance",
-      formulaKey: "net_worth",
-      wizardStep: 3,
-    },
-    {
-      id: "invest",
-      label: "Investments & Wealth Engine",
-      shortLabel: "Investments",
-      icon: TrendingUp,
-      color: "text-indigo-600 dark:text-indigo-400",
-      accentBg: "bg-indigo-500/10",
-      accentBorder: "border-indigo-500/30",
-      primaryMetric: `${formatCurrency(cashFlow.totalMonthlyDCAInvestments, currency, 0, isPrivacyMode)}/mo DCA`,
-      secondaryMetric: `Retire Target Age ${profile.targetRetirementAge}`,
-      statusBadge: cashFlow.totalMonthlyDCAInvestments > 0 ? "Compounding Active" : "No Regular DCA",
-      subpagesLabel: "Robo DCA Growth • Dividend Snowball • IRR Return",
-      formulaKey: "retirement_nest_egg",
-      wizardStep: 3,
-    },
-    {
-      id: "safety",
-      label: "Safety Net & Gaps",
-      shortLabel: "Safety Net",
-      icon: ShieldCheck,
-      color: "text-blue-600 dark:text-blue-400",
-      accentBg: "bg-blue-500/10",
-      accentBorder: "border-blue-500/30",
-      primaryMetric: `${summary.overallFinancialHealthScore}/100 Health`,
-      secondaryMetric: criticalCount > 0 ? `${criticalCount} Critical Gaps to Patch` : "100% Core Protected",
-      statusBadge: criticalCount > 0 ? "Gaps Present" : "Optimal Cover",
-      subpagesLabel: "Radar Gaps • Illness Shield • Priority Sequencer",
-      formulaKey: "emergency_fund",
-      wizardStep: 4,
-    },
-    {
-      id: "goals",
-      label: "Life Goals & Education",
-      shortLabel: "Goals",
-      icon: Target,
-      color: "text-purple-600 dark:text-purple-400",
-      accentBg: "bg-purple-500/10",
-      accentBorder: "border-purple-500/30",
-      primaryMetric: `${computedGoals.length} Active Goals`,
-      secondaryMetric: childCount > 0 ? `${childCount} Children University Funds` : "Target Milestones",
-      statusBadge: computedGoals.length > 0 ? "Tracked" : "Add Milestones",
-      subpagesLabel: "3-Bucket Milestones • Kids' University Fund",
-      formulaKey: "goal_sinking_fund",
-      wizardStep: 5,
-    },
-    {
-      id: "couple",
-      label: "Couple & Joint Plan",
-      shortLabel: "Couple Plan",
-      icon: Heart,
-      color: "text-rose-600 dark:text-rose-400",
-      accentBg: "bg-rose-500/10",
-      accentBorder: "border-rose-500/30",
-      primaryMetric: isCoupleEnabled ? `${profile.partner?.name || "Partner"}` : "Solo Plan",
-      secondaryMetric: isCoupleEnabled ? "Joint Cashflow & Dual CPF" : "Enable Joint Household",
-      statusBadge: isCoupleEnabled ? "Joint Enabled" : "Optional",
-      subpagesLabel: "Combined Cashflow • Dual CPF • 1-Salary Runway",
-      formulaKey: "couple_burn_rate",
-      wizardStep: 1,
-    },
-  ];
+  const openSettingsSheet = () => {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("fna:open-settings"));
+    }
+  };
+
+  const showToast = (msg: string) => {
+    setLoggedToast(msg);
+    setTimeout(() => setLoggedToast(null), 3500);
+  };
+
+  const contextualInsight = deriveContextualInsight(summary, (amount) =>
+    formatCurrency(amount, currency, 0, isPrivacyMode)
+  );
+
+  const handleInsightNavigate = (target: DashboardFocusArea | "shortfall") => {
+    if (target === "shortfall") {
+      setActiveTab("shortfall");
+      return;
+    }
+    setDashboardFocusArea(target);
+    setActiveTab("dashboard");
+  };
 
   return (
-    <div className="w-full space-y-6 pb-20 animate-in fade-in duration-200">
+    <div className="w-full space-y-4 sm:space-y-5 pb-24 md:pb-12 animate-in fade-in duration-200">
       {/* Face-to-Face Privacy Shield Notice Banner (When Active) */}
       {isPrivacyMode && (
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-2xl flex items-center justify-between gap-3 text-xs shadow-xs animate-in fade-in">
-          <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 min-w-0">
-            <span className="p-1 rounded-lg bg-emerald-600 text-white shrink-0">
+        <div className="px-3.5 py-2.5 bg-[#16A47B]/[0.08] border border-[#16A47B]/30 rounded-xl flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-fna-text min-w-0">
+            <span className="p-1 rounded-md bg-[#16A47B] text-white shrink-0">
               <EyeOff className="w-3.5 h-3.5" />
             </span>
-            <div className="min-w-0">
-              <strong className="font-extrabold text-emerald-950 dark:text-emerald-100">
-                Face-to-Face Privacy Shield Active:
-              </strong>{" "}
-              <span className="text-emerald-800/90 dark:text-emerald-300/90">
-                Monthly income, net worth &amp; sensitive balances are masked with ••••••
-              </span>
-            </div>
+            <p className="truncate">
+              <strong className="font-semibold">Privacy Mode Active:</strong>{" "}
+              <span className="text-fna-subtext">Sensitive balances are masked.</span>
+            </p>
           </div>
           <button
+            type="button"
             onClick={togglePrivacyMode}
-            className="px-2.5 py-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[11px] shrink-0 cursor-pointer shadow-xs transition-colors"
+            className="px-2.5 py-1 rounded-lg bg-[#16A47B] hover:bg-[#138F6B] text-white font-semibold text-[11px] shrink-0 cursor-pointer transition-colors"
           >
-            Reveal / Unmask
+            Show
           </button>
         </div>
       )}
 
       {/* Toast Notification */}
       {loggedToast && (
-        <div className="p-3.5 bg-emerald-600 text-white rounded-2xl text-xs sm:text-sm font-bold flex items-center justify-between shadow-lg animate-in fade-in slide-in-from-top-2">
+        <div className="px-4 py-3 bg-[#171D35] dark:bg-[#5148D8] text-white rounded-xl text-xs font-medium flex items-center justify-between shadow-md">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" /> {loggedToast}
+            <CheckCircle2 className="w-4 h-4 text-[#16A47B] dark:text-white shrink-0" /> {loggedToast}
           </span>
           <button
+            type="button"
             onClick={() => setLoggedToast(null)}
-            className="text-white/80 hover:text-white text-xs font-black ml-2 cursor-pointer"
+            className="text-white/70 hover:text-white text-xs font-semibold ml-2 cursor-pointer"
           >
             ✕
           </button>
@@ -329,302 +249,76 @@ export const DashboardView: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* DESKTOP & MOBILE TOP AREA SWITCHER BAR */}
-      {/* ========================================================================= */}
-      <div className="p-1.5 bg-slate-100 dark:bg-slate-800/90 rounded-2xl flex items-center gap-1 overflow-x-auto no-scrollbar border border-slate-200 dark:border-slate-700/80 shadow-xs">
-        <button
-          type="button"
-          onClick={() => setDashboardFocusArea("hub")}
-          className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer ${
-            dashboardFocusArea === "hub"
-              ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm"
-              : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50"
-          }`}
-        >
-          <LayoutGrid className="w-3.5 h-3.5" />
-          <span>Command Hub</span>
-        </button>
-
-        <div className="h-4 w-px bg-slate-200 dark:bg-slate-700 shrink-0 mx-1" />
-
-        {focusAreas.map((area) => {
-          const Icon = area.icon;
-          const isActive = dashboardFocusArea === area.id;
-
-          if (area.id === "couple" && !isCoupleEnabled) return null;
-
-          return (
-            <button
-              key={area.id}
-              type="button"
-              onClick={() => setDashboardFocusArea(area.id)}
-              className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                isActive
-                  ? "bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700"
-                  : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/50 dark:hover:bg-slate-700/50"
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" />
-              <span>{area.shortLabel}</span>
-              {area.id === "safety" && criticalCount > 0 && (
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0" />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* ========================================================================= */}
-      {/* MODE 1: COMMAND HUB (High-Impact Scannable Launchpad) */}
+      {/* OVERVIEW COMMAND CENTRE (5-Section Premium Wealth Architecture)           */}
       {/* ========================================================================= */}
       {dashboardFocusArea === "hub" && (
-        <div className="space-y-6 animate-in fade-in duration-200">
-          {/* Welcome & Getting Started Onboarding Banner */}
+        <div className="space-y-4 sm:space-y-5 animate-in fade-in duration-200">
+          {/* Compact Dismissible Notification Strips */}
+          <BackupReminderBanner />
           <GettingStartedBanner />
 
-          {/* Smart Local Backup Reminder */}
-          <BackupReminderBanner />
+          {/* Section A: Compact Profile, Financial Health Score & Integrated Monthly Pulse */}
+          <DashboardHeader
+            onOpenSettings={openSettingsSheet}
+            onOpenHistory={() => setIsHistoryModalOpen(true)}
+            onLoggedToast={showToast}
+          />
 
-          {/* 1. Full-Width Monthly Pulse Hero Bar */}
-          <div className="p-4 sm:p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl shadow-xl border border-indigo-500/30 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1">
-                  <Zap className="w-3 h-3 text-amber-400 fill-amber-400" /> Active Cadence
-                </span>
-                <span className="text-sm sm:text-base font-black tracking-tight text-white">
-                  {activeMonthLabel} Monthly Pulse
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-200">
-                  {summary.overallFinancialHealthScore}/100 Health Score
-                </span>
-              </div>
-              <p className="text-xs text-slate-300 max-w-2xl leading-relaxed">
-                Retaining <strong className="text-emerald-400">+{formatCurrency(cashFlow.monthlyNetSavings, currency, 0, isPrivacyMode)}/mo</strong> ({cashFlow.savingsRatePercentage}% savings rate) from {formatCurrency(cashFlow.totalMonthlyIncome, currency, 0, isPrivacyMode)} income. Tap any section below to focus and review.
-              </p>
-            </div>
+          {/* Section B: Compact 4-Metric Financial Snapshot */}
+          <FinancialSnapshot />
 
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsQuickCheckinOpen(true)}
-                className="py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Zap className="w-4 h-4 fill-current text-slate-950" />
-                <span>1-Click Monthly Check-In</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsHistoryModalOpen(true)}
-                className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-white/15 cursor-pointer"
-                title="View past snapshots"
-              >
-                <History className="w-3.5 h-3.5 text-slate-300" />
-                <span className="hidden sm:inline">History ({profile.monthlyLogs?.length || 0})</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 2. Interactive Focus Launchpad 6-Card Grid (Full Desktop Canvas) */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-xs font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Financial Areas (Tap to focus &amp; work)
-              </h2>
-              <span className="text-[11px] text-slate-400">
-                Click any domain to review calculations &amp; subpages
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-              {focusAreas.map((area) => {
-                const Icon = area.icon;
-
-                if (area.id === "couple" && !isCoupleEnabled) {
-                  return (
-                    <div
-                      key={area.id}
-                      onClick={() => {
-                        updateProfile((p) => ({
-                          ...p,
-                          planningScope: "joint",
-                          partner: {
-                            isEnabled: true,
-                            name: "Partner",
-                            currentAge: p.currentAge,
-                            targetRetirementAge: p.targetRetirementAge,
-                            monthlyIncome: 3500,
-                            monthlyPersonalExpenses: 800,
-                            personalDebts: 0,
-                            monthlyDebtRepayment: 0,
-                            liquidSavings: 15000,
-                            investmentsValue: 10000,
-                            monthlyDCA: 200,
-                            deathBenefit: 300000,
-                            ciBenefit: 150000,
-                            cpfLifeEstimatedMonthlyToday: 1650,
-                          },
-                        }));
-                        setDashboardFocusArea("couple");
-                      }}
-                      className="p-5 bg-white dark:bg-slate-900 border border-dashed border-rose-300 dark:border-rose-800/60 rounded-3xl p-5 hover:border-rose-500 transition-all cursor-pointer flex flex-col justify-between space-y-4 group"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <span className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center font-bold">
-                              <Heart className="w-4 h-4" />
-                            </span>
-                            <span className="text-xs uppercase font-black tracking-wider text-slate-700 dark:text-slate-300">
-                              Couple &amp; Joint Plan
-                            </span>
-                          </div>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">
-                            Optional
-                          </span>
-                        </div>
-                        <div className="text-base font-extrabold text-slate-800 dark:text-slate-200">
-                          Planning together with a partner?
-                        </div>
-                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                          Enable couple mode to simulate joint household cashflow, single-salary job-loss runway, and dual CPF LIFE floors.
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-rose-600 dark:text-rose-400 group-hover:underline">
-                        <span>Activate Couple Planner</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </div>
-                    </div>
-                  );
-                }
-
-                return (
-                  <div
-                    key={area.id}
-                    onClick={() => setDashboardFocusArea(area.id)}
-                    className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs hover:shadow-md hover:border-indigo-400 dark:hover:border-indigo-600 transition-all cursor-pointer flex flex-col justify-between space-y-4 group"
-                  >
-                    <div className="space-y-2.5">
-                      {/* Card Header */}
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className={`w-8 h-8 rounded-xl ${area.accentBg} ${area.color} flex items-center justify-center font-bold`}>
-                            <Icon className="w-4 h-4" />
-                          </span>
-                          <span className="text-xs uppercase font-black tracking-wider text-slate-500 dark:text-slate-400">
-                            {area.label}
-                          </span>
-                        </div>
-                        <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${area.accentBg} ${area.color}`}>
-                          {area.statusBadge}
-                        </span>
-                      </div>
-
-                      {/* Primary Value */}
-                      <div>
-                        <div className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                          {area.primaryMetric}
-                        </div>
-                        <div className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
-                          {area.secondaryMetric}
-                        </div>
-                      </div>
-
-                      {/* Subpages Badge */}
-                      <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-300 font-medium flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
-                        <span className="truncate">{area.subpagesLabel}</span>
-                      </div>
-                    </div>
-
-                    {/* Bottom CTA Row */}
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openFormula(area.formulaKey);
-                        }}
-                        className="text-[11px] font-bold text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 flex items-center gap-1 transition-colors"
-                        title="View mathematical derivation"
-                      >
-                        <Calculator className="w-3.5 h-3.5" />
-                        <span>Formula</span>
-                      </button>
-
-                      <div className="flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
-                        <span>Focus on Area</span>
-                        <ChevronRight className="w-4 h-4" />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 3. Bottom Next Steps & Full Setup Launcher */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-8 space-y-3">
-              <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase font-black tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-amber-500" /> Recommended Action Steps
-                  </span>
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    Automated guidance
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {keyActionItems.slice(0, 3).map((action, i) => (
-                    <div
-                      key={i}
-                      className="flex items-start gap-2.5 text-xs text-slate-700 dark:text-slate-300 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800"
-                    >
-                      <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-400 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
-                        {i + 1}
-                      </span>
-                      <span className="leading-relaxed">{action}</span>
-                    </div>
-                  ))}
-                </div>
+          {/* Responsive Main Content + Insights / Action Grid
+              Mobile order: Insights -> Next Best Moves -> Health Breakdown -> Planning & Configuration
+              Desktop grid: Left (Insights, Health Breakdown) | Right (Next Best Moves, Planning & Configuration) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+            <div className="lg:col-span-7 space-y-4 sm:space-y-5 order-1">
+              <FinancialInsights
+                insight={contextualInsight}
+                onNavigate={handleInsightNavigate}
+              />
+              <div className="hidden lg:block">
+                <FinancialAreaOverview />
               </div>
             </div>
 
-            <div className="lg:col-span-4 space-y-3">
-              <div className="p-5 bg-gradient-to-br from-indigo-900 to-slate-900 text-white rounded-3xl shadow-sm space-y-3">
-                <div className="flex items-center gap-2">
-                  <Wand2 className="w-4 h-4 text-indigo-300" />
-                  <h3 className="text-xs uppercase font-black tracking-wider text-indigo-200">
-                    Holistic Setup Wizard
-                  </h3>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Need to update your baseline family details, insurance policies, or retirement targets? Run through the 5-step guided wizard anytime.
-                </p>
-                <div className="pt-2 flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => goToWizardStep(1, "hub")}
-                    className="flex-1 py-2 px-3 rounded-xl bg-white text-slate-900 font-extrabold text-xs shadow-sm hover:bg-slate-100 transition-all cursor-pointer flex items-center justify-center gap-1.5"
-                  >
-                    <span>Open Setup Wizard</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsReportModalOpen(true)}
-                    className="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition-all cursor-pointer"
-                  >
-                    Report
-                  </button>
-                </div>
+            <div className="lg:col-span-5 space-y-4 sm:space-y-5 order-2">
+              <RecommendedActions />
+              <div className="lg:hidden">
+                <FinancialAreaOverview />
               </div>
+              <PlanningConfiguration onOpenSettings={openSettingsSheet} />
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Unified Wealth Sub-domain Switcher (when inside Net Worth or Investments) */}
+      {(dashboardFocusArea === "net_worth" || dashboardFocusArea === "invest") && (
+        <div className="inline-flex items-center p-1 rounded-xl bg-fna-surface border border-fna-border gap-1">
+          <button
+            type="button"
+            onClick={() => setDashboardFocusArea("net_worth")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+              dashboardFocusArea === "net_worth"
+                ? "bg-fna-card text-fna-text shadow-sm"
+                : "text-fna-subtext hover:text-fna-text"
+            }`}
+          >
+            <Wallet className="w-3.5 h-3.5" />
+            <span>Net Worth &amp; Loans</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setDashboardFocusArea("invest")}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
+              dashboardFocusArea === "invest"
+                ? "bg-fna-card text-fna-text shadow-sm"
+                : "text-fna-subtext hover:text-fna-text"
+            }`}
+          >
+            <TrendingUp className="w-3.5 h-3.5" />
+            <span>Investments &amp; Wealth Engine</span>
+          </button>
         </div>
       )}
 
