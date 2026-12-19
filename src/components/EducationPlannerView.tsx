@@ -11,7 +11,7 @@ import {
   CurrencyInput,
   PercentInput,
 } from "./workspace/FormField";
-import { KeyFigure } from "./ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup } from "./ui/KeyFigure";
 
 const UNI_PRESETS: Record<EducationDestinationPreset, { label: string; todayCost: number }> = {
   local_public: { label: "Local Public Uni (NUS/NTU/SMU)", todayCost: 45000 },
@@ -257,6 +257,7 @@ export const EducationPlannerView: React.FC = () => {
       {children.length > 0 && (
         <section aria-label="Total Education Summary" className="calc-panel p-4 sm:p-5 space-y-3">
           <CalculatedSectionHeader title="Combined University Funding Summary" />
+          <KeyFigureGroup>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 tabular-nums">
             <div className="min-w-0">
               <span className="text-[11px] text-fna-subtext block">Total Future Cost</span>
@@ -291,6 +292,7 @@ export const EducationPlannerView: React.FC = () => {
               />
             </div>
           </div>
+          </KeyFigureGroup>
         </section>
       )}
     </div>

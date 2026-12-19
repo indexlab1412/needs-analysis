@@ -19,7 +19,7 @@ import {
   CurrencyInput,
   PercentInput,
 } from "./FormField";
-import { KeyFigure, CriticalBadge } from "../ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup, CriticalBadge } from "../ui/KeyFigure";
 import { Wallet, TrendingUp, Plus, Trash2, Calculator } from "lucide-react";
 
 interface WealthWorkspaceProps {
@@ -378,6 +378,7 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
               <section aria-label="Balance Sheet Summary" className="calc-panel p-4 sm:p-5 space-y-3">
                 <CalculatedSectionHeader title="Balance Sheet Summary" />
 
+                <KeyFigureGroup>
                 <div className="bento-2x2">
                   <div className="bento-cell">
                     <span className="text-[11px] font-medium text-fna-subtext block">Total Assets</span>
@@ -422,6 +423,7 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
                     />
                   </div>
                 </div>
+                </KeyFigureGroup>
               </section>
 
               {/* 3. ANALYSIS THIRD */}
@@ -573,6 +575,7 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
               {/* 2. CALCULATION SECOND */}
               <section aria-label="Retirement Projection Summary" className="calc-panel p-4 sm:p-5 space-y-3">
                 <CalculatedSectionHeader title="Retirement Projection Summary" />
+                <KeyFigureGroup>
                 <div className="bento-2x2">
                   <div className="bento-cell">
                     <span className="text-[11px] font-medium text-fna-subtext block">Monthly DCA</span>
@@ -614,6 +617,7 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
                     />
                   </div>
                 </div>
+                </KeyFigureGroup>
               </section>
 
               {/* 3. ANALYSIS THIRD */}

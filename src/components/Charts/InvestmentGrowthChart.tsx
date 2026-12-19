@@ -13,7 +13,7 @@ import {
 import { InvestmentTrajectoryPoint, AssetItem } from "@/lib/fna/types";
 import { useFinancialStore } from "@/context/financial-store";
 import { formatCurrency } from "@/lib/utils";
-import { KeyFigure } from "../ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup } from "../ui/KeyFigure";
 import { TrendingUp, Sparkles, Plus, Wallet } from "lucide-react";
 
 interface InvestmentGrowthChartProps {
@@ -41,6 +41,7 @@ export const InvestmentGrowthChart: React.FC<InvestmentGrowthChartProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Highlight Summary */}
+      <KeyFigureGroup>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         <div className="p-3 sm:p-4 bg-[#5148D8]/[0.06] dark:bg-[#5148D8]/15 rounded-xl border border-[#5148D8]/20 min-w-0 space-y-1">
           <span className="text-[11px] font-medium text-[#5148D8] dark:text-[#9892F2] block">Monthly DCA</span>
@@ -80,6 +81,7 @@ export const InvestmentGrowthChart: React.FC<InvestmentGrowthChartProps> = ({
           <span className="text-[10px] text-fna-muted block">Cash you personally put in</span>
         </div>
       </div>
+      </KeyFigureGroup>
 
       {/* Interactive Growth Trajectory Area Chart */}
       <div className="fin-card p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">

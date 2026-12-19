@@ -17,7 +17,7 @@ import {
   CurrencyInput,
   PercentInput,
 } from "./FormField";
-import { KeyFigure, CriticalBadge } from "../ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup, CriticalBadge } from "../ui/KeyFigure";
 import { Plus, Trash2 } from "lucide-react";
 
 interface ProtectionWorkspaceProps {
@@ -269,6 +269,7 @@ export const ProtectionWorkspace: React.FC<ProtectionWorkspaceProps> = ({
           {/* 2. CALCULATION SECOND */}
           <section aria-label="Coverage Summary" className="calc-panel p-4 sm:p-5 space-y-3">
             <CalculatedSectionHeader title="Calculated Coverage Summary" />
+            <KeyFigureGroup>
             <div className="bento-2x2">
               <div className="bento-cell">
                 <span className="text-[11px] font-medium text-fna-subtext block">Liquid Cash Ready</span>
@@ -314,6 +315,7 @@ export const ProtectionWorkspace: React.FC<ProtectionWorkspaceProps> = ({
                 />
               </div>
             </div>
+            </KeyFigureGroup>
           </section>
 
           {/* 3. ANALYSIS THIRD */}

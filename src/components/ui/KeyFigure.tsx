@@ -1,9 +1,83 @@
 "use client";
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 export type KeyFigureTone = "default" | "success" | "warning" | "error" | "indigo";
 export type KeyFigureSize = "hero" | "lg" | "inline";
+
+interface KeyFigureGroupContextValue {
+  sharedPx: number | null;
+  reportMaxPx: (id: string, maxFitPx: number) => void;
+  unregister: (id: string) => void;
+}
+
+const KeyFigureGroupContext = createContext<KeyFigureGroupContextValue | null>(null);
+
+/**
+ * Synchronizes font size across all sibling KeyFigure elements inside a grid/matrix.
+ * Every figure in the group adopts the largest font size that fits the widest figure
+ * in the group cleanly — preventing "+S$650" from looking larger than "S$13,000".
+ */
+export const KeyFigureGroup: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const sizesRef = useRef<Map<string, number>>(new Map());
+  const [sharedPx, setSharedPx] = useState<number | null>(null);
+
+  const recomputeMin = useCallback(() => {
+    const map = sizesRef.current;
+    if (map.size === 0) {
+      setSharedPx(null);
+      return;
+    }
+    let minVal = Infinity;
+    map.forEach((val) => {
+      if (val < minVal) minVal = val;
+    });
+    if (Number.isFinite(minVal)) {
+      const rounded = Math.round(minVal * 2) / 2;
+      setSharedPx((prev) => (prev !== null && Math.abs(prev - rounded) < 0.5 ? prev : rounded));
+    }
+  }, []);
+
+  const reportMaxPx = useCallback(
+    (id: string, maxFitPx: number) => {
+      const prev = sizesRef.current.get(id);
+      if (prev !== undefined && Math.abs(prev - maxFitPx) < 0.5) return;
+      sizesRef.current.set(id, maxFitPx);
+      recomputeMin();
+    },
+    [recomputeMin]
+  );
+
+  const unregister = useCallback(
+    (id: string) => {
+      if (sizesRef.current.delete(id)) {
+        recomputeMin();
+      }
+    },
+    [recomputeMin]
+  );
+
+  const ctxValue = useMemo(
+    () => ({ sharedPx, reportMaxPx, unregister }),
+    [sharedPx, reportMaxPx, unregister]
+  );
+
+  return (
+    <KeyFigureGroupContext.Provider value={ctxValue}>
+      {children}
+    </KeyFigureGroupContext.Provider>
+  );
+};
 
 interface KeyFigureProps {
   value: number;
@@ -25,10 +99,6 @@ const TONE_CLASS: Record<KeyFigureTone, string> = {
   indigo: "text-[#5148D8] dark:text-[#9892F2]",
 };
 
-/**
- * Estimates proportional visual width units for tabular numeric/currency strings
- * so CSS container queries provide an accurate zero-CLS initial size before measurement.
- */
 function estimateVisualUnits(text: string): number {
   let units = 0;
   for (let i = 0; i < text.length; i++) {
@@ -51,15 +121,14 @@ function estimateVisualUnits(text: string): number {
 }
 
 const SIZE_BOUNDS: Record<"hero" | "lg", { minPx: number; maxPx: number; minUnits: number }> = {
-  hero: { minPx: 14, maxPx: 50, minUnits: 4.1 },
-  lg: { minPx: 13, maxPx: 36, minUnits: 4.6 },
+  hero: { minPx: 14, maxPx: 46, minUnits: 4.5 },
+  lg: { minPx: 13, maxPx: 32, minUnits: 5.0 },
 };
 
 /**
  * Displays a prominent financial figure with:
  * - Container-width auto-fit (CSS cqi + exact ResizeObserver fit pass)
- *   so short values (+S$650, S$3,000) stretch across their cell while millions (S$1,850,000+)
- *   automatically scale to fit edge-to-edge with zero "..." truncation.
+ * - Automatic size synchronization when wrapped in <KeyFigureGroup>
  * - Instant rendering on initial mount / tab switch
  * - Delta-only 280ms cubic ease-out micro-glide when value changes after mount
  * - Full Privacy Mode and prefers-reduced-motion support
@@ -75,9 +144,12 @@ export const KeyFigure: React.FC<KeyFigureProps> = ({
   className = "",
   title,
 }) => {
+  const group = useContext(KeyFigureGroupContext);
+  const instanceId = useId();
+
   const [displayValue, setDisplayValue] = useState<number>(value);
   const [flashKey, setFlashKey] = useState<number>(0);
-  const [fittedPx, setFittedPx] = useState<number | null>(null);
+  const [ownFittedPx, setOwnFittedPx] = useState<number | null>(null);
 
   const prevValueRef = useRef<number>(value);
   const rafRef = useRef<number | null>(null);
@@ -95,7 +167,7 @@ export const KeyFigure: React.FC<KeyFigureProps> = ({
     return Math.max(SIZE_BOUNDS[size].minUnits, raw);
   }, [formattedFinal, size]);
 
-  // Delta-only 280ms glide (never runs on mount / tab switch)
+  // Delta-only 280ms glide
   useEffect(() => {
     const prev = prevValueRef.current;
     if (prev === value) return;
@@ -141,7 +213,7 @@ export const KeyFigure: React.FC<KeyFigureProps> = ({
     };
   }, [value, isMasked]);
 
-  // Exact ResizeObserver fit pass against reference span (never runs per animation frame)
+  // Exact ResizeObserver fit pass (reports to KeyFigureGroup so siblings share one uniform size)
   useLayoutEffect(() => {
     if (size === "inline") return;
     const box = boxRef.current;
@@ -154,17 +226,18 @@ export const KeyFigure: React.FC<KeyFigureProps> = ({
       const containerW = box.clientWidth;
       if (containerW <= 0) return;
 
-      // Measure at a fixed reference font size (100px) for exact proportional scaling
       const refW = measure.getBoundingClientRect().width;
       if (refW <= 0) return;
 
       const targetW = containerW * 0.94;
       const exactPx = (targetW / refW) * 100;
+      const clamped = Math.max(minPx, Math.min(maxPx, exactPx));
+      const rounded = Math.round(clamped * 2) / 2;
 
-      // Cap very short tokens (e.g. "22%", "3") to match visual scale of nearby currency figures
-      const shortCap = formattedFinal.length <= 4 ? maxPx * 0.92 : maxPx;
-      const clamped = Math.max(minPx, Math.min(shortCap, exactPx));
-      setFittedPx(Math.round(clamped * 2) / 2);
+      setOwnFittedPx(rounded);
+      if (group) {
+        group.reportMaxPx(instanceId, rounded);
+      }
     };
 
     computeFit();
@@ -172,8 +245,15 @@ export const KeyFigure: React.FC<KeyFigureProps> = ({
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(computeFit);
     ro.observe(box);
-    return () => ro.disconnect();
-  }, [formattedFinal, size]);
+    return () => {
+      ro.disconnect();
+    };
+  }, [formattedFinal, size, group, instanceId]);
+
+  useEffect(() => {
+    if (!group || size === "inline") return;
+    return () => group.unregister(instanceId);
+  }, [group, instanceId, size]);
 
   if (size === "inline") {
     return (
@@ -191,6 +271,9 @@ export const KeyFigure: React.FC<KeyFigureProps> = ({
 
   const { minPx, maxPx } = SIZE_BOUNDS[size];
   const fallbackClamp = `clamp(${minPx}px, calc(92cqi / ${visualUnits.toFixed(2)}), ${maxPx}px)`;
+  const effectivePx = group?.sharedPx !== null && group?.sharedPx !== undefined
+    ? group.sharedPx
+    : ownFittedPx;
 
   return (
     <div
@@ -210,7 +293,7 @@ export const KeyFigure: React.FC<KeyFigureProps> = ({
 
       <span
         key={flashKey > 0 ? `f-${flashKey}` : "static"}
-        style={{ fontSize: fittedPx !== null ? `${fittedPx}px` : fallbackClamp }}
+        style={{ fontSize: effectivePx !== null ? `${effectivePx}px` : fallbackClamp }}
         className={`block w-full font-bold tracking-tight tabular-nums leading-[1.08] whitespace-nowrap ${
           flashKey > 0 ? "value-flash" : ""
         } ${TONE_CLASS[tone]}`}

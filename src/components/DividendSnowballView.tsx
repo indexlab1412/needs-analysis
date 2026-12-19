@@ -12,7 +12,7 @@ import {
 } from "@/lib/fna/snowball-engine";
 import { formatCurrency, generateId } from "@/lib/utils";
 import { NumericInput } from "./ui/NumericInput";
-import { KeyFigure } from "./ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup } from "./ui/KeyFigure";
 import {
   AreaChart,
   Area,
@@ -559,6 +559,7 @@ export const DividendSnowballView: React.FC = () => {
           </h3>
           <span className="text-[10px] font-medium text-fna-muted">Calculated · Read-Only</span>
         </div>
+        <KeyFigureGroup>
         <div className="bento-2x2">
           <div className="bento-cell">
             <span className="text-[11px] font-medium text-fna-subtext block">Portfolio Value</span>
@@ -613,6 +614,7 @@ export const DividendSnowballView: React.FC = () => {
             </span>
           </div>
         </div>
+        </KeyFigureGroup>
       </section>
 
       {/* 6. Multi-Year Snowball & DRIP Compounding Visualizer */}

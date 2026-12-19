@@ -8,7 +8,7 @@ import {
   CalculatedSectionHeader,
   CurrencyInput,
 } from "./workspace/FormField";
-import { KeyFigure } from "./ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup } from "./ui/KeyFigure";
 
 export const LoanRefinanceView: React.FC = () => {
   const { profile, currency, isPrivacyMode } = useFinancialStore();
@@ -154,6 +154,7 @@ export const LoanRefinanceView: React.FC = () => {
           title={`Current Loan Cost · ${selectedLoan.description}`}
           subtitle={`${selectedLoan.interestRate}% p.a. · ${tenureYears} yrs remaining`}
         />
+        <KeyFigureGroup>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 tabular-nums">
           <div className="min-w-0">
             <span className="text-[11px] text-fna-subtext block">Remaining Principal</span>
@@ -188,6 +189,7 @@ export const LoanRefinanceView: React.FC = () => {
             />
           </div>
         </div>
+        </KeyFigureGroup>
       </section>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

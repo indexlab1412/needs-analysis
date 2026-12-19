@@ -13,7 +13,7 @@ import {
 import { LoanRundownPoint, LiabilityItem } from "@/lib/fna/types";
 import { useFinancialStore } from "@/context/financial-store";
 import { formatCurrency } from "@/lib/utils";
-import { KeyFigure } from "../ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup } from "../ui/KeyFigure";
 import { Building2, CalendarCheck, Percent, ArrowDownRight } from "lucide-react";
 
 interface LoanRundownChartProps {
@@ -54,6 +54,7 @@ export const LoanRundownChart: React.FC<LoanRundownChartProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Loan Summary Chips */}
+      <KeyFigureGroup>
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
         <div className="p-3 sm:p-4 bg-[#D9534F]/[0.06] dark:bg-[#D9534F]/15 rounded-xl border border-[#D9534F]/20 min-w-0 space-y-1">
           <span className="text-[11px] font-medium text-[#D9534F] block">Outstanding Debt</span>
@@ -89,6 +90,7 @@ export const LoanRundownChart: React.FC<LoanRundownChartProps> = ({
           <span className="text-[10px] text-fna-muted block">Total borrowing cost</span>
         </div>
       </div>
+      </KeyFigureGroup>
 
       {/* Loan Rundown Chart */}
       <div className="fin-card p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">

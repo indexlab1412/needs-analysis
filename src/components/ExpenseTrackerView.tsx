@@ -9,7 +9,7 @@ import {
   CalculatedSectionHeader,
   CurrencyInput,
 } from "./workspace/FormField";
-import { KeyFigure } from "./ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup } from "./ui/KeyFigure";
 import { Plus, Trash2, Scissors } from "lucide-react";
 import {
   PieChart as RechartsPie,
@@ -237,6 +237,7 @@ export const ExpenseTrackerView: React.FC = () => {
           subtitle={`${needsPct}% Needs · ${wantsPct}% Wants · ${savingsPct}% Surplus`}
         />
 
+        <KeyFigureGroup>
         <div className="bento-2x2">
           <div className="bento-cell">
             <span className="text-[11px] font-medium text-fna-subtext block">Total Needs</span>
@@ -280,6 +281,7 @@ export const ExpenseTrackerView: React.FC = () => {
             />
           </div>
         </div>
+        </KeyFigureGroup>
       </section>
 
       {/* 3. ANALYSIS THIRD: Category Breakdown & Cutback Compounding Impact */}

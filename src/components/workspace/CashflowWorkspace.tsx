@@ -14,7 +14,7 @@ import {
   CalculatedSectionHeader,
   CurrencyInput,
 } from "./FormField";
-import { KeyFigure, CriticalBadge } from "../ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup, CriticalBadge } from "../ui/KeyFigure";
 import {
   Plus,
   Trash2,
@@ -332,6 +332,7 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
               subtitle="Calculated automatically · Read-Only"
             />
 
+            <KeyFigureGroup>
             <div className="bento-2x2">
               <div className="bento-cell">
                 <span className="text-[11px] font-medium text-fna-subtext block">Income</span>
@@ -388,6 +389,7 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
                 />
               </div>
             </div>
+            </KeyFigureGroup>
 
             {isDeficit && (
               <p className="text-[11px] text-[#D9534F] pt-2.5 border-t border-[#D5DCE8] dark:border-[#2A3552] flex items-start gap-1.5">
@@ -445,6 +447,7 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
               </div>
             </div>
 
+            <KeyFigureGroup>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#D5DCE8] dark:bg-[#25304C] border border-[#D5DCE8] dark:border-[#25304C] rounded-xl overflow-hidden">
               <div className="p-3 sm:p-3.5 bg-[#EEF1F6] dark:bg-[#101524] space-y-1 min-w-0">
                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -508,6 +511,7 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
                 </div>
               </div>
             </div>
+            </KeyFigureGroup>
 
             {dcaCommitted > 0 && (
               <div className="pt-2.5 border-t border-[#D5DCE8] dark:border-[#2A3552] text-[11px] text-fna-subtext flex items-start gap-1.5 leading-relaxed">

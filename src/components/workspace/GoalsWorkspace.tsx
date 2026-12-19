@@ -15,7 +15,7 @@ import {
   CurrencyInput,
   PercentInput,
 } from "./FormField";
-import { KeyFigure } from "../ui/KeyFigure";
+import { KeyFigure, KeyFigureGroup } from "../ui/KeyFigure";
 
 interface GoalsWorkspaceProps {
   onOpenFormula: (key: FormulaKey) => void;
@@ -136,6 +136,7 @@ export const GoalsWorkspace: React.FC<GoalsWorkspaceProps> = ({
           {/* 3. CALCULATION SUMMARY */}
           <section aria-label="Goals Summary" className="calc-panel p-4 sm:p-5 space-y-3">
             <CalculatedSectionHeader title="Combined Goals & Retirement Summary" />
+            <KeyFigureGroup>
             <div className="bento-2x2">
               <div className="bento-cell">
                 <span className="text-[11px] font-medium text-fna-subtext block">Active Goals</span>
@@ -177,6 +178,7 @@ export const GoalsWorkspace: React.FC<GoalsWorkspaceProps> = ({
                 />
               </div>
             </div>
+            </KeyFigureGroup>
           </section>
 
           <GuidedStepFooter

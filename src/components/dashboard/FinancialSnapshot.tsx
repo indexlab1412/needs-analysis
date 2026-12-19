@@ -4,6 +4,7 @@ import React from "react";
 import { useFinancialStore } from "@/context/financial-store";
 import { formatCurrency, formatCompactCurrency } from "@/lib/utils";
 import { FinancialMetricCard } from "./FinancialMetricCard";
+import { KeyFigureGroup } from "../ui/KeyFigure";
 import { Wallet, TrendingUp, Target, ArrowLeftRight } from "lucide-react";
 
 export const FinancialSnapshot: React.FC = () => {
@@ -42,6 +43,7 @@ export const FinancialSnapshot: React.FC = () => {
   };
 
   return (
+    <KeyFigureGroup>
     <section
       aria-label="Financial Snapshot"
       className="grid grid-cols-2 gap-2.5 sm:gap-3.5"
@@ -103,5 +105,6 @@ export const FinancialSnapshot: React.FC = () => {
         onClick={() => goToArea("goals")}
       />
     </section>
+    </KeyFigureGroup>
   );
 };
