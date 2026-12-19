@@ -19,6 +19,7 @@ import {
   CurrencyInput,
   PercentInput,
 } from "./FormField";
+import { KeyFigure, CriticalBadge } from "../ui/KeyFigure";
 import { Wallet, TrendingUp, Plus, Trash2, Calculator } from "lucide-react";
 
 interface WealthWorkspaceProps {
@@ -377,38 +378,52 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
               <section aria-label="Balance Sheet Summary" className="calc-panel p-4 sm:p-5 space-y-3">
                 <CalculatedSectionHeader title="Balance Sheet Summary" />
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552] text-xs tabular-nums">
-                  <div className="sm:pr-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552] text-xs tabular-nums">
+                  <div className="xl:pr-4 min-w-0">
                     <span className="text-[11px] text-fna-subtext block">Total Assets</span>
-                    <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                      {formatCurrency(netWorth.totalAssets, currency, 0, isPrivacyMode)}
-                    </span>
+                    <KeyFigure
+                      value={netWorth.totalAssets}
+                      formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                      isMasked={isPrivacyMode}
+                      size="hero"
+                      className="mt-1"
+                    />
                   </div>
-                  <div className="sm:px-4">
+                  <div className="xl:px-4 min-w-0">
                     <span className="text-[11px] text-fna-subtext block">Total Loans</span>
-                    <span className="text-lg font-semibold text-[#D9534F] mt-0.5 block">
-                      {formatCurrency(netWorth.totalLiabilities, currency, 0, isPrivacyMode)}
-                    </span>
+                    <KeyFigure
+                      value={netWorth.totalLiabilities}
+                      formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                      isMasked={isPrivacyMode}
+                      size="hero"
+                      tone={netWorth.totalLiabilities > 0 ? "error" : "default"}
+                      className="mt-1"
+                    />
                   </div>
-                  <div className="sm:px-4">
-                    <span className="text-[11px] text-fna-subtext block">Net Worth</span>
-                    <span
-                      className={`text-lg font-semibold mt-0.5 block ${
-                        netWorth.netWorth >= 0 ? "text-[#16A47B]" : "text-[#D9534F]"
-                      }`}
-                    >
-                      {formatCurrency(netWorth.netWorth, currency, 0, isPrivacyMode)}
-                    </span>
+                  <div className="xl:px-4 min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-[11px] text-fna-subtext">Net Worth</span>
+                      {netWorth.netWorth < 0 && <CriticalBadge label="Negative" tone="error" />}
+                    </div>
+                    <KeyFigure
+                      value={netWorth.netWorth}
+                      formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                      isMasked={isPrivacyMode}
+                      size="hero"
+                      tone={netWorth.netWorth >= 0 ? "success" : "error"}
+                      className="mt-1"
+                    />
                   </div>
-                  <div className="sm:pl-4">
+                  <div className="xl:pl-4 min-w-0">
                     <span className="text-[11px] text-fna-subtext block">Debt-to-Income</span>
-                    <span
-                      className={`text-lg font-semibold mt-0.5 block ${
-                        cashFlow.debtToIncomeRatio > 35 ? "text-[#C77E20] dark:text-[#F0A44B]" : "text-fna-text"
-                      }`}
-                    >
-                      {cashFlow.debtToIncomeRatio}%
-                    </span>
+                    <KeyFigure
+                      value={cashFlow.debtToIncomeRatio}
+                      formatFn={(v) => `${Math.round(v)}`}
+                      suffix="%"
+                      size="hero"
+                      tone={cashFlow.debtToIncomeRatio > 35 ? "warning" : "default"}
+                      className="mt-1"
+                    />
                   </div>
                 </div>
               </section>
@@ -502,49 +517,48 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
 
                 <div className="divide-y divide-fna-border">
                   {profile.assets.map((ast) => (
-                    <div key={ast.id} className="py-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                      <div className="sm:col-span-4">
-                        <label className="field-label">Account Name</label>
-                        <input
-                          type="text"
-                          value={ast.description}
-                          onChange={(e) => updateAsset(ast.id, { description: e.target.value })}
-                          placeholder="e.g. Global ETF Portfolio"
-                          className="form-input w-full px-3 py-2 text-[13px] font-medium min-h-[40px]"
-                        />
-                      </div>
-                      <CurrencyInput
-                        label="Balance"
-                        currency={currency}
-                        value={ast.currentValue}
-                        onChange={(val) => updateAsset(ast.id, { currentValue: Math.max(0, val) })}
-                        placeholder="0"
-                        className="sm:col-span-3"
-                      />
-                      <CurrencyInput
-                        label="Monthly DCA"
-                        currency={currency}
-                        value={ast.monthlyContribution}
-                        onChange={(val) => updateAsset(ast.id, { monthlyContribution: Math.max(0, val) })}
-                        placeholder="0"
-                        className="sm:col-span-2"
-                      />
-                      <PercentInput
-                        label="Return (p.a.)"
-                        value={ast.expectedReturnRate}
-                        onChange={(val) => updateAsset(ast.id, { expectedReturnRate: Math.max(0, val) })}
-                        placeholder="6.5"
-                        className="sm:col-span-2"
-                      />
-                      <div className="sm:col-span-1 flex justify-end pb-1">
+                    <div key={ast.id} className="py-3.5 space-y-2.5">
+                      <div className="flex items-end gap-2">
+                        <div className="flex-1">
+                          <label className="field-label">Account Name</label>
+                          <input
+                            type="text"
+                            value={ast.description}
+                            onChange={(e) => updateAsset(ast.id, { description: e.target.value })}
+                            placeholder="e.g. Global ETF Portfolio"
+                            className="form-input w-full px-3 py-2 text-[13px] font-medium min-h-[40px]"
+                          />
+                        </div>
                         <button
                           type="button"
                           onClick={() => removeAsset(ast.id)}
-                          className="p-2 rounded-lg text-fna-muted hover:text-[#D9534F] hover:bg-[#D9534F]/10 transition-colors cursor-pointer"
+                          className="p-2.5 rounded-lg text-fna-muted hover:text-[#D9534F] hover:bg-[#D9534F]/10 transition-colors cursor-pointer mb-0.5"
                           aria-label="Remove account"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <CurrencyInput
+                          label="Current Balance"
+                          currency={currency}
+                          value={ast.currentValue}
+                          onChange={(val) => updateAsset(ast.id, { currentValue: Math.max(0, val) })}
+                          placeholder="0"
+                        />
+                        <CurrencyInput
+                          label="Monthly DCA"
+                          currency={currency}
+                          value={ast.monthlyContribution}
+                          onChange={(val) => updateAsset(ast.id, { monthlyContribution: Math.max(0, val) })}
+                          placeholder="0"
+                        />
+                        <PercentInput
+                          label="Expected Return (p.a.)"
+                          value={ast.expectedReturnRate}
+                          onChange={(val) => updateAsset(ast.id, { expectedReturnRate: Math.max(0, val) })}
+                          placeholder="6.5"
+                        />
                       </div>
                     </div>
                   ))}
@@ -563,36 +577,49 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
               {/* 2. CALCULATION SECOND */}
               <section aria-label="Retirement Projection Summary" className="calc-panel p-4 sm:p-5 space-y-3">
                 <CalculatedSectionHeader title="Retirement Projection Summary" />
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552] text-xs tabular-nums">
-                  <div className="sm:pr-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552] text-xs tabular-nums">
+                  <div className="xl:pr-4 min-w-0">
                     <span className="text-[11px] text-fna-subtext block">Monthly DCA</span>
-                    <span className="text-lg font-semibold text-[#5148D8] dark:text-[#9892F2] mt-0.5 block">
-                      {formatCurrency(cashFlow.totalMonthlyDCAInvestments, currency, 0, isPrivacyMode)}/mo
-                    </span>
+                    <KeyFigure
+                      value={cashFlow.totalMonthlyDCAInvestments}
+                      formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                      suffix="/mo"
+                      isMasked={isPrivacyMode}
+                      size="hero"
+                      tone="indigo"
+                      className="mt-1"
+                    />
                   </div>
-                  <div className="sm:px-4">
+                  <div className="xl:px-4 min-w-0">
                     <span className="text-[11px] text-fna-subtext block">Projected at Age {profile.targetRetirementAge}</span>
-                    <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                      {formatCurrency(retirementDetails.projectedAccumulation, currency, 0, isPrivacyMode)}
-                    </span>
+                    <KeyFigure
+                      value={retirementDetails.projectedAccumulation}
+                      formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                      isMasked={isPrivacyMode}
+                      size="hero"
+                      className="mt-1"
+                    />
                   </div>
-                  <div className="sm:px-4">
+                  <div className="xl:px-4 min-w-0">
                     <span className="text-[11px] text-fna-subtext block">Nest Egg Needed</span>
-                    <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                      {formatCurrency(retirementDetails.totalNestEggRequired, currency, 0, isPrivacyMode)}
-                    </span>
+                    <KeyFigure
+                      value={retirementDetails.totalNestEggRequired}
+                      formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                      isMasked={isPrivacyMode}
+                      size="hero"
+                      className="mt-1"
+                    />
                   </div>
-                  <div className="sm:pl-4">
+                  <div className="xl:pl-4 min-w-0">
                     <span className="text-[11px] text-fna-subtext block">Coverage Ratio</span>
-                    <span
-                      className={`text-lg font-semibold mt-0.5 block ${
-                        (retirementShortfall?.coverageRatio || 0) >= 100
-                          ? "text-[#16A47B]"
-                          : "text-[#C77E20] dark:text-[#F0A44B]"
-                      }`}
-                    >
-                      {retirementShortfall?.coverageRatio ?? 0}%
-                    </span>
+                    <KeyFigure
+                      value={retirementShortfall?.coverageRatio ?? 0}
+                      formatFn={(v) => `${Math.round(v)}`}
+                      suffix="%"
+                      size="hero"
+                      tone={(retirementShortfall?.coverageRatio || 0) >= 100 ? "success" : "warning"}
+                      className="mt-1"
+                    />
                   </div>
                 </div>
               </section>

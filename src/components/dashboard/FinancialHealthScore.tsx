@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ChevronRight } from "lucide-react";
+import { KeyFigure, CriticalBadge } from "../ui/KeyFigure";
 
 interface FinancialHealthScoreProps {
   score: number;
@@ -137,18 +138,27 @@ export const FinancialHealthScore: React.FC<FinancialHealthScoreProps> = ({
           <span className="text-[11px] font-medium text-fna-subtext">Financial Health</span>
           <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${meta.dotClass}`} />
         </div>
-        <div className="flex items-baseline gap-1 mt-0.5">
-          <span className="text-lg font-semibold tracking-tight tabular-nums text-fna-text leading-none">
-            {clamped}/100
-          </span>
-          <span className={`text-[11px] font-medium ${meta.textClass}`}>{meta.label}</span>
+        <div className="flex items-baseline gap-1.5 mt-0.5">
+          <KeyFigure
+            value={clamped}
+            formatFn={(v) => `${Math.round(v)}`}
+            suffix="/100"
+            size="lg"
+          />
+          <span className={`text-[11px] font-semibold ${meta.textClass}`}>{meta.label}</span>
         </div>
-        <p className="text-[11px] text-fna-subtext mt-0.5 flex items-center gap-0.5 truncate">
-          <span className="truncate">{gapSummary}</span>
-          {onClick && (
-            <ChevronRight className="w-3 h-3 text-fna-muted group-hover:text-fna-text group-hover:translate-x-0.5 transition-all shrink-0" />
+        <div className="mt-1 flex items-center gap-1">
+          {criticalGapsCount > 0 ? (
+            <CriticalBadge label={gapSummary} tone="error" />
+          ) : (
+            <p className="text-[11px] text-fna-subtext flex items-center gap-0.5 truncate">
+              <span className="truncate">{gapSummary}</span>
+              {onClick && (
+                <ChevronRight className="w-3 h-3 text-fna-muted group-hover:text-fna-text group-hover:translate-x-0.5 transition-all shrink-0" />
+              )}
+            </p>
           )}
-        </p>
+        </div>
       </div>
     </Wrapper>
   );

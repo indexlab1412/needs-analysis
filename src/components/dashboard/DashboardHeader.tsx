@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useFinancialStore } from "@/context/financial-store";
 import { formatCurrency } from "@/lib/utils";
 import { FinancialHealthScore } from "./FinancialHealthScore";
+import { KeyFigure } from "../ui/KeyFigure";
 import {
   ChevronDown,
   ChevronUp,
@@ -169,12 +170,17 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               <span>{isYearly ? `${new Date().getFullYear()} Annual Review` : `${activeMonthLabel} Pulse`}</span>
             </span>
             <span className="text-fna-muted hidden sm:inline">·</span>
-            <span className="text-fna-subtext tabular-nums">
-              <strong className={isSurplus ? "text-[#16A47B] font-semibold" : "text-[#D9534F] font-semibold"}>
-                {isSurplus ? "+" : "-"}
-                {formatCurrency(Math.abs(cashFlow.monthlyNetSavings), currency, 0, isPrivacyMode)}/mo
-              </strong>{" "}
-              ({cashFlow.savingsRatePercentage}% saved)
+            <span className="text-fna-subtext tabular-nums inline-flex items-baseline gap-1.5 flex-wrap">
+              <KeyFigure
+                value={Math.abs(cashFlow.monthlyNetSavings)}
+                formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                prefix={isSurplus ? "+" : "-"}
+                suffix="/mo"
+                isMasked={isPrivacyMode}
+                size="inline"
+                tone={isSurplus ? "success" : "error"}
+              />
+              <span>({cashFlow.savingsRatePercentage}% saved)</span>
             </span>
           </div>
 

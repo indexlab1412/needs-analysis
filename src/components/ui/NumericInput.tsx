@@ -100,11 +100,22 @@ export const NumericInput: React.FC<NumericInputProps> = ({
 
   const isMaskActive = shouldMask && !isFocused && localStr !== "";
 
+  // Format with thousands commas when unfocused for clear million-dollar readability
+  const displayValue = React.useMemo(() => {
+    if (isFocused || isMaskActive || localStr === "") {
+      return localStr;
+    }
+    const [intPart, decPart] = localStr.split(".");
+    if (!intPart) return localStr;
+    const formattedInt = Number(intPart).toLocaleString("en-US");
+    return decPart !== undefined ? `${formattedInt}.${decPart}` : formattedInt;
+  }, [isFocused, isMaskActive, localStr]);
+
   return (
     <input
       type={isMaskActive ? "password" : "text"}
       inputMode={allowDecimals ? "decimal" : "numeric"}
-      value={localStr}
+      value={displayValue}
       onChange={handleChange}
       onFocus={handleFocus}
       onBlur={handleBlur}

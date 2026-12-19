@@ -128,7 +128,7 @@ export const PWAInstallPrompt: React.FC = () => {
   }
 
   return (
-    <div className="fixed bottom-16 sm:bottom-6 left-4 right-4 max-w-md mx-auto z-40 animate-in fade-in slide-in-from-bottom-3 duration-300">
+    <div className="fixed bottom-24 sm:bottom-6 left-4 right-4 max-w-md mx-auto z-40 animate-in fade-in slide-in-from-bottom-3 duration-300">
       <div className="p-3.5 bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-md text-white rounded-2xl border border-indigo-500/40 shadow-2xl space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">

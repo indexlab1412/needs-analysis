@@ -2,7 +2,7 @@
 
 import React from "react";
 import { useFinancialStore } from "@/context/financial-store";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatCompactCurrency } from "@/lib/utils";
 import { FinancialMetricCard } from "./FinancialMetricCard";
 import { Wallet, TrendingUp, Target, ArrowLeftRight } from "lucide-react";
 
@@ -18,12 +18,6 @@ export const FinancialSnapshot: React.FC = () => {
   const { cashFlow, netWorth, computedGoals } = summary;
 
   const isSurplus = cashFlow.monthlyNetSavings >= 0;
-  const cashflowValue = `${isSurplus ? "+" : "-"}${formatCurrency(
-    Math.abs(cashFlow.monthlyNetSavings),
-    currency,
-    0,
-    isPrivacyMode
-  )}`;
   const cashflowTone = !isSurplus
     ? "error"
     : cashFlow.savingsRatePercentage >= 20
@@ -48,10 +42,16 @@ export const FinancialSnapshot: React.FC = () => {
   };
 
   return (
-    <section aria-label="Financial Snapshot" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+    <section
+      aria-label="Financial Snapshot"
+      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"
+    >
       <FinancialMetricCard
         label="Monthly Cashflow"
-        value={cashflowValue}
+        numericValue={Math.abs(cashFlow.monthlyNetSavings)}
+        formatFn={(val) => formatCurrency(val, currency, 0, isPrivacyMode)}
+        prefix={isSurplus ? "+" : "-"}
+        isMasked={isPrivacyMode}
         description={`${cashFlow.savingsRatePercentage}% savings rate`}
         icon={ArrowLeftRight}
         tone={cashflowTone}
@@ -60,8 +60,15 @@ export const FinancialSnapshot: React.FC = () => {
 
       <FinancialMetricCard
         label="Net Worth"
-        value={formatCurrency(netWorth.netWorth, currency, 0, isPrivacyMode)}
-        description={`Assets ${formatCurrency(netWorth.totalAssets, currency, 0, isPrivacyMode)} · Debts ${formatCurrency(netWorth.totalLiabilities, currency, 0, isPrivacyMode)}`}
+        numericValue={netWorth.netWorth}
+        formatFn={(val) => formatCurrency(val, currency, 0, isPrivacyMode)}
+        isMasked={isPrivacyMode}
+        description={`Assets ${formatCompactCurrency(netWorth.totalAssets, currency, isPrivacyMode)} · Debts ${formatCompactCurrency(netWorth.totalLiabilities, currency, isPrivacyMode)}`}
+        descriptionTitle={
+          isPrivacyMode
+            ? undefined
+            : `Assets ${formatCurrency(netWorth.totalAssets, currency, 0)} · Debts ${formatCurrency(netWorth.totalLiabilities, currency, 0)}`
+        }
         icon={Wallet}
         tone={netWorth.netWorth >= 0 ? "success" : "error"}
         onClick={() => goToArea("net_worth")}
@@ -69,7 +76,10 @@ export const FinancialSnapshot: React.FC = () => {
 
       <FinancialMetricCard
         label="Investments"
-        value={`${formatCurrency(cashFlow.totalMonthlyDCAInvestments, currency, 0, isPrivacyMode)}/mo`}
+        numericValue={cashFlow.totalMonthlyDCAInvestments}
+        formatFn={(val) => formatCurrency(val, currency, 0, isPrivacyMode)}
+        suffix="/mo"
+        isMasked={isPrivacyMode}
         description={cashFlow.totalMonthlyDCAInvestments > 0 ? "Monthly DCA active" : "No active DCA"}
         icon={TrendingUp}
         tone={cashFlow.totalMonthlyDCAInvestments > 0 ? "indigo" : "warning"}

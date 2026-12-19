@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useFinancialStore } from "@/context/financial-store";
 import { Home, Target, Sliders, FolderLock } from "lucide-react";
 
@@ -11,6 +11,48 @@ export const BottomNav: React.FC = () => {
     dashboardFocusArea,
     setDashboardFocusArea,
   } = useFinancialStore();
+
+  const [isCompact, setIsCompact] = useState(false);
+  const lastScrollYRef = useRef(0);
+  const tickingRef = useRef(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lastScrollYRef.current = window.scrollY;
+
+    const updateOnScroll = () => {
+      const currentY = window.scrollY;
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 32) {
+        setIsCompact(false);
+        lastScrollYRef.current = currentY;
+      } else if (delta > 12 && currentY > 40) {
+        setIsCompact(true);
+        lastScrollYRef.current = currentY;
+      } else if (delta < -10) {
+        setIsCompact(false);
+        lastScrollYRef.current = currentY;
+      } else if (Math.abs(delta) > 0 && prefersReduced) {
+        // Keep last anchor stable under reduced motion
+        lastScrollYRef.current = currentY;
+      }
+
+      tickingRef.current = false;
+    };
+
+    const handleScroll = () => {
+      if (!tickingRef.current) {
+        tickingRef.current = true;
+        window.requestAnimationFrame(updateOnScroll);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const isHomeActive = activeTab === "dashboard" && dashboardFocusArea !== "goals";
   const isGoalsActive = activeTab === "dashboard" && dashboardFocusArea === "goals";
@@ -24,6 +66,7 @@ export const BottomNav: React.FC = () => {
       icon: Home,
       isActive: isHomeActive,
       onClick: () => {
+        setIsCompact(false);
         setDashboardFocusArea("hub");
         setActiveTab("dashboard");
       },
@@ -34,6 +77,7 @@ export const BottomNav: React.FC = () => {
       icon: Target,
       isActive: isGoalsActive,
       onClick: () => {
+        setIsCompact(false);
         setDashboardFocusArea("goals");
         setActiveTab("dashboard");
       },
@@ -43,23 +87,36 @@ export const BottomNav: React.FC = () => {
       label: "What-if",
       icon: Sliders,
       isActive: isWhatIfActive,
-      onClick: () => setActiveTab("simulator"),
+      onClick: () => {
+        setIsCompact(false);
+        setActiveTab("simulator");
+      },
     },
     {
       id: "vault" as const,
       label: "Vault",
       icon: FolderLock,
       isActive: isVaultActive,
-      onClick: () => setActiveTab("vault"),
+      onClick: () => {
+        setIsCompact(false);
+        setActiveTab("vault");
+      },
     },
   ];
 
   return (
     <nav
-      aria-label="Mobile bottom navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-fna-card/95 backdrop-blur-lg border-t border-fna-border pb-safe"
+      aria-label="Mobile navigation"
+      style={{
+        bottom: "max(0.75rem, calc(env(safe-area-inset-bottom, 0px) + 0.5rem))",
+      }}
+      className="md:hidden fixed left-1/2 -translate-x-1/2 z-40 max-w-[calc(100vw-1.5rem)]"
     >
-      <div className="max-w-md mx-auto px-2 h-16 flex items-center justify-around">
+      <div
+        className={`flex items-center rounded-full bg-white/90 dark:bg-[#141B30]/90 backdrop-blur-xl border border-[#D5DCE8] dark:border-[#2C3757] shadow-[0_10px_30px_-6px_rgba(23,29,53,0.18)] dark:shadow-[0_10px_30px_-6px_rgba(0,0,0,0.55)] transition-all duration-200 ease-out ${
+          isCompact ? "px-1.5 py-1.5 gap-1" : "px-2 py-1.5 gap-1"
+        }`}
+      >
         {tabs.map((tab) => {
           const Icon = tab.icon;
           return (
@@ -67,17 +124,24 @@ export const BottomNav: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={tab.onClick}
-              className={`relative flex flex-col items-center justify-center min-w-[68px] min-h-[56px] px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${
+              aria-label={tab.label}
+              aria-current={tab.isActive ? "page" : undefined}
+              className={`relative flex flex-col items-center justify-center rounded-full transition-all duration-200 ease-out cursor-pointer min-h-[44px] ${
+                isCompact ? "min-w-[46px] px-2.5 py-1.5" : "min-w-[62px] px-3 py-1.5"
+              } ${
                 tab.isActive
-                  ? "text-[#5148D8] dark:text-[#9892F2]"
-                  : "text-fna-subtext hover:text-fna-text"
+                  ? "bg-[#171D35] dark:bg-[#5148D8] text-white shadow-sm"
+                  : "text-fna-subtext hover:text-fna-text active:scale-95"
               }`}
             >
-              {tab.isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full bg-[#5148D8] dark:bg-[#9892F2]" />
-              )}
-              <Icon className="w-[19px] h-[19px]" />
-              <span className={`text-[11px] mt-1 leading-none ${tab.isActive ? "font-semibold" : "font-medium"}`}>
+              <Icon className="w-[18px] h-[18px] shrink-0" />
+              <span
+                className={`text-[10px] leading-none font-semibold overflow-hidden whitespace-nowrap transition-all duration-200 ease-out ${
+                  isCompact
+                    ? "max-h-0 opacity-0 mt-0"
+                    : "max-h-4 opacity-100 mt-1"
+                }`}
+              >
                 {tab.label}
               </span>
             </button>

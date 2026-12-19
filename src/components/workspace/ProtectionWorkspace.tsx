@@ -17,6 +17,7 @@ import {
   CurrencyInput,
   PercentInput,
 } from "./FormField";
+import { KeyFigure, CriticalBadge } from "../ui/KeyFigure";
 import { Plus, Trash2 } from "lucide-react";
 
 interface ProtectionWorkspaceProps {
@@ -268,34 +269,47 @@ export const ProtectionWorkspace: React.FC<ProtectionWorkspaceProps> = ({
           {/* 2. CALCULATION SECOND */}
           <section aria-label="Coverage Summary" className="calc-panel p-4 sm:p-5 space-y-3">
             <CalculatedSectionHeader title="Calculated Coverage Summary" />
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552] text-xs tabular-nums">
-              <div className="sm:pr-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552] text-xs tabular-nums">
+              <div className="xl:pr-4 min-w-0">
                 <span className="text-[11px] text-fna-subtext block">Liquid Cash Ready</span>
-                <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                  {formatCurrency(netWorth.liquidAssets, currency, 0, isPrivacyMode)}
-                </span>
+                <KeyFigure
+                  value={netWorth.liquidAssets}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  isMasked={isPrivacyMode}
+                  size="hero"
+                  className="mt-1"
+                />
               </div>
-              <div className="sm:px-4">
+              <div className="xl:px-4 min-w-0">
                 <span className="text-[11px] text-fna-subtext block">Total Life Cover</span>
-                <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                  {formatCurrency(totalLifeCover, currency, 0, isPrivacyMode)}
-                </span>
+                <KeyFigure
+                  value={totalLifeCover}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  isMasked={isPrivacyMode}
+                  size="hero"
+                  className="mt-1"
+                />
               </div>
-              <div className="sm:px-4">
+              <div className="xl:px-4 min-w-0">
                 <span className="text-[11px] text-fna-subtext block">Total CI Cover</span>
-                <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                  {formatCurrency(totalCiCover, currency, 0, isPrivacyMode)}
-                </span>
+                <KeyFigure
+                  value={totalCiCover}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  isMasked={isPrivacyMode}
+                  size="hero"
+                  className="mt-1"
+                />
               </div>
-              <div className="sm:pl-4">
-                <span className="text-[11px] text-fna-subtext block">Critical Gaps</span>
-                <span
-                  className={`text-lg font-semibold mt-0.5 block ${
-                    criticalCount > 0 ? "text-[#D9534F]" : "text-[#16A47B]"
-                  }`}
-                >
-                  {criticalCount === 0 ? "None" : `${criticalCount} Critical`}
-                </span>
+              <div className="xl:pl-4 min-w-0">
+                <span className="text-[11px] text-fna-subtext block mb-1.5">Critical Gaps</span>
+                {criticalCount === 0 ? (
+                  <CriticalBadge label="All Covered" tone="success" />
+                ) : (
+                  <CriticalBadge
+                    label={`${criticalCount} Critical ${criticalCount === 1 ? "Gap" : "Gaps"}`}
+                    tone="error"
+                  />
+                )}
               </div>
             </div>
           </section>

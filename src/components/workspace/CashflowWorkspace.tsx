@@ -14,6 +14,7 @@ import {
   CalculatedSectionHeader,
   CurrencyInput,
 } from "./FormField";
+import { KeyFigure, CriticalBadge } from "../ui/KeyFigure";
 import {
   Plus,
   Trash2,
@@ -331,48 +332,64 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
               subtitle="Calculated automatically · Read-Only"
             />
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552]">
-              <div className="sm:pr-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552]">
+              <div className="xl:pr-4 min-w-0">
                 <span className="text-[11px] text-fna-subtext block">Income</span>
-                <span className="text-lg font-semibold tabular-nums text-fna-text mt-0.5 block">
-                  {formatCurrency(totalIncome * mult, currency, 0, isPrivacyMode)}
-                </span>
+                <KeyFigure
+                  value={totalIncome * mult}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  isMasked={isPrivacyMode}
+                  size="hero"
+                  className="mt-1"
+                />
               </div>
 
-              <div className="sm:px-4">
+              <div className="xl:px-4 min-w-0">
                 <span className="text-[11px] text-fna-subtext block">Expenses</span>
-                <span className="text-lg font-semibold tabular-nums text-[#C77E20] dark:text-[#F0A44B] mt-0.5 block">
-                  {formatCurrency(cashFlow.totalMonthlyExpenses * mult, currency, 0, isPrivacyMode)}
-                </span>
+                <KeyFigure
+                  value={cashFlow.totalMonthlyExpenses * mult}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  isMasked={isPrivacyMode}
+                  size="hero"
+                  tone="warning"
+                  className="mt-1"
+                />
               </div>
 
-              <div className="sm:px-4">
-                <span className="text-[11px] text-fna-subtext block">
-                  {isDeficit ? "Monthly Deficit" : "Available Surplus"}
-                </span>
-                <span
-                  className={`text-lg font-semibold tabular-nums mt-0.5 block ${
-                    isDeficit ? "text-[#D9534F]" : "text-[#16A47B]"
-                  }`}
-                >
-                  {isDeficit ? "-" : ""}
-                  {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
-                </span>
+              <div className="xl:px-4 min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[11px] text-fna-subtext">
+                    {isDeficit ? "Deficit" : "Available Surplus"}
+                  </span>
+                  {isDeficit && <CriticalBadge label="Critical" tone="error" />}
+                </div>
+                <KeyFigure
+                  value={Math.abs(actualSurplus) * mult}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  prefix={isDeficit ? "-" : ""}
+                  isMasked={isPrivacyMode}
+                  size="hero"
+                  tone={isDeficit ? "error" : "success"}
+                  className="mt-1"
+                />
               </div>
 
-              <div className="sm:pl-4">
+              <div className="xl:pl-4 min-w-0">
                 <span className="text-[11px] text-fna-subtext block">Savings Rate</span>
-                <span
-                  className={`text-lg font-semibold tabular-nums mt-0.5 block ${
+                <KeyFigure
+                  value={cashFlow.savingsRatePercentage}
+                  formatFn={(v) => `${Math.round(v)}`}
+                  suffix="%"
+                  size="hero"
+                  tone={
                     isDeficit
-                      ? "text-[#D9534F]"
+                      ? "error"
                       : cashFlow.savingsRatePercentage >= 20
-                      ? "text-[#16A47B]"
-                      : "text-fna-text"
-                  }`}
-                >
-                  {cashFlow.savingsRatePercentage}%
-                </span>
+                      ? "success"
+                      : "default"
+                  }
+                  className="mt-1"
+                />
               </div>
             </div>
 
