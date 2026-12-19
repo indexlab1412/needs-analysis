@@ -183,6 +183,77 @@ body {
   background-color: var(--bg-secondary);
 }
 
+/* ========================================================================= */
+/* THREE VISUAL INTERACTION TREATMENTS                                       */
+/* 1. Editable Form Panels & Inputs                                          */
+/* 2. Flat Read-Only Calculated Results                                      */
+/* 3. Explicit Navigation Action Rows                                        */
+/* ========================================================================= */
+
+.form-panel {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+}
+
+.form-input {
+  background-color: var(--bg-card);
+  border: 1px solid #CBD2DF;
+  color: var(--text-primary);
+  border-radius: 0.5rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+}
+
+.dark .form-input {
+  border-color: #33405E;
+}
+
+.form-input:hover:not(:disabled):not(:focus) {
+  border-color: #A9B4C9;
+}
+
+.dark .form-input:hover:not(:disabled):not(:focus) {
+  border-color: #4A5A80;
+}
+
+.form-input:focus {
+  border-color: #5148D8;
+  box-shadow: 0 0 0 3px rgba(81, 72, 216, 0.15);
+}
+
+.dark .form-input:focus {
+  border-color: #7C75EC;
+  box-shadow: 0 0 0 3px rgba(124, 117, 236, 0.22);
+}
+
+.calc-panel {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.875rem;
+}
+
+.nav-action-row {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-action-row:hover {
+  background-color: var(--bg-secondary);
+  border-color: #CBD2DF;
+}
+
+.dark .nav-action-row:hover {
+  border-color: #364161;
+}
+
+/* Safe area helper for fixed mobile bottom navigation */
+.pb-safe {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom, 0px));
+}
+
 /* Print Styles for FNA Report */
 @media print {
   body {
