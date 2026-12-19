@@ -201,99 +201,11 @@ export const DividendSnowballView: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Top Metric KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {/* Total Portfolio Value */}
-        <div className="fin-card p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-1">
-          <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block">
-            Stock Portfolio Value
-          </span>
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-              {formatCurrency(portfolioMetrics.totalValue, currency, 0, isPrivacyMode)}
-            </span>
-          </div>
-          <div className="text-[11px] font-bold flex items-center gap-1">
-            <span
-              className={
-                portfolioMetrics.totalGainLoss >= 0
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-rose-600 dark:text-rose-400"
-              }
-            >
-              {portfolioMetrics.totalGainLoss >= 0 ? "+" : ""}
-              {formatCurrency(portfolioMetrics.totalGainLoss, currency, 0, isPrivacyMode)} (
-              {portfolioMetrics.totalGainLossPercent >= 0 ? "+" : ""}
-              {portfolioMetrics.totalGainLossPercent}%)
-            </span>
-            <span className="text-slate-400 font-normal">all-time</span>
-          </div>
-        </div>
-
-        {/* Annual & Monthly Dividend Income */}
-        <div className="fin-card p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-1">
-          <span className="text-[10px] font-extrabold uppercase text-emerald-600 dark:text-emerald-400 tracking-wider block">
-            Annual Dividend Income
-          </span>
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400">
-              {formatCurrency(portfolioMetrics.annualDividends, currency, 0, isPrivacyMode)}
-              <span className="text-xs font-semibold text-slate-400">/yr</span>
-            </span>
-          </div>
-          <span className="text-[11px] text-slate-500 font-bold block">
-            +{formatCurrency(portfolioMetrics.monthlyDividends, currency, 0, isPrivacyMode)}/mo passive cash
-          </span>
-        </div>
-
-        {/* Current Yield vs Yield on Cost */}
-        <div className="fin-card p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-1">
-          <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block">
-            Dividend Yield vs. YoC
-          </span>
-          <div className="flex items-baseline gap-2">
-            <span className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-              {portfolioMetrics.portfolioYield}%
-            </span>
-            <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
-              YoC: {portfolioMetrics.portfolioYieldOnCost}%
-            </span>
-          </div>
-          <span className="text-[11px] text-slate-500 block">
-            Yield on original invested capital
-          </span>
-        </div>
-
-        {/* Retirement Expense Coverage */}
-        <div className="fin-card p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-1">
-          <span className="text-[10px] font-extrabold uppercase text-indigo-600 dark:text-indigo-400 tracking-wider block">
-            Retirement Passive Shield
-          </span>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-lg sm:text-xl font-black text-indigo-600 dark:text-indigo-400">
-              {retirementCoverage.coveragePercent}%
-            </span>
-            <span className="text-[11px] font-bold text-slate-500">
-              at Age {profile.targetRetirementAge || 62}
-            </span>
-          </div>
-          <span className="text-[11px] text-slate-500 leading-tight block">
-            {retirementCoverage.isFullyCovered ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                🎉 100% Self-Funded via Dividends!
-              </span>
-            ) : (
-              <span>Covers {formatCurrency(retirementCoverage.projectedMonthlyDividends, currency, 0, isPrivacyMode)}/mo</span>
-            )}
-          </span>
-        </div>
-      </div>
-
-      {/* 3. New Holding Manual Input Form Drawer */}
+      {/* 2. New Holding Manual Input Form Drawer */}
       {isAddingNew && (
         <form
           onSubmit={handleAddNewHolding}
-          className="fin-card p-4 sm:p-5 bg-white dark:bg-slate-900 border-2 border-indigo-500/40 rounded-3xl shadow-md space-y-4 animate-in slide-in-from-top-3"
+          className="form-panel p-4 sm:p-5 space-y-4 animate-in slide-in-from-top-3"
         >
           <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
             <div>
@@ -637,6 +549,55 @@ export const DividendSnowballView: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* 5. Calculated Dividend KPI Summary (FLAT READ-ONLY BELOW INPUTS) */}
+      <section aria-label="Dividend Portfolio Summary" className="calc-panel p-4 sm:p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-fna-subtext">
+            Calculated Portfolio Summary
+          </h3>
+          <span className="text-[10px] font-medium text-fna-muted">Calculated · Read-Only</span>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 lg:divide-x lg:divide-[#D5DCE8] dark:lg:divide-[#2A3552] tabular-nums">
+          <div className="lg:pr-4">
+            <span className="text-[11px] text-fna-subtext block">Portfolio Value</span>
+            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
+              {formatCurrency(portfolioMetrics.totalValue, currency, 0, isPrivacyMode)}
+            </span>
+            <span className={`text-[11px] font-medium ${portfolioMetrics.totalGainLoss >= 0 ? "text-[#16A47B]" : "text-[#D9534F]"}`}>
+              {portfolioMetrics.totalGainLoss >= 0 ? "+" : ""}
+              {formatCurrency(portfolioMetrics.totalGainLoss, currency, 0, isPrivacyMode)} ({portfolioMetrics.totalGainLossPercent}%)
+            </span>
+          </div>
+          <div className="lg:px-4">
+            <span className="text-[11px] text-fna-subtext block">Annual Dividends</span>
+            <span className="text-lg font-semibold text-[#16A47B] mt-0.5 block">
+              {formatCurrency(portfolioMetrics.annualDividends, currency, 0, isPrivacyMode)}/yr
+            </span>
+            <span className="text-[11px] text-fna-muted">
+              +{formatCurrency(portfolioMetrics.monthlyDividends, currency, 0, isPrivacyMode)}/mo
+            </span>
+          </div>
+          <div className="lg:px-4">
+            <span className="text-[11px] text-fna-subtext block">Yield / Yield on Cost</span>
+            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
+              {portfolioMetrics.portfolioYield}%
+            </span>
+            <span className="text-[11px] text-fna-muted">
+              YoC: {portfolioMetrics.portfolioYieldOnCost}%
+            </span>
+          </div>
+          <div className="lg:pl-4">
+            <span className="text-[11px] text-fna-subtext block">Retirement Coverage</span>
+            <span className="text-lg font-semibold text-[#5148D8] dark:text-[#9892F2] mt-0.5 block">
+              {retirementCoverage.coveragePercent}%
+            </span>
+            <span className="text-[11px] text-fna-muted">
+              at Age {profile.targetRetirementAge || 62}
+            </span>
+          </div>
+        </div>
+      </section>
 
       {/* 6. Multi-Year Snowball & DRIP Compounding Visualizer */}
       <div className="fin-card p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm space-y-4">

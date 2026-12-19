@@ -1,5 +1,5 @@
 // Service Worker for Financial Needs Analysis Pro (FNA Pro)
-const CACHE_VERSION = "fna-pro-cache-v2";
+const CACHE_VERSION = "fna-pro-cache-v3";
 
 const PRECACHE_RESOURCES = [
   "/",
@@ -50,8 +50,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // HTML / Page Navigation (Network-First with Cache Fallback for offline)
-  if (event.request.mode === "navigate" || event.request.headers.get("accept")?.includes("text/html")) {
+  // HTML / Page Navigation & Next.js RSC / Data requests (Network-First with Cache Fallback)
+  const isRscOrData =
+    url.searchParams.has("_rsc") ||
+    url.pathname.startsWith("/_next/data/") ||
+    event.request.headers.get("rsc") === "1";
+
+  if (
+    event.request.mode === "navigate" ||
+    isRscOrData ||
+    event.request.headers.get("accept")?.includes("text/html")
+  ) {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {

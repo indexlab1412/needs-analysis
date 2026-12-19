@@ -185,52 +185,153 @@ body {
 
 /* ========================================================================= */
 /* THREE VISUAL INTERACTION TREATMENTS                                       */
-/* 1. Editable Form Panels & Inputs                                          */
-/* 2. Flat Read-Only Calculated Results                                      */
+/* 1. Editable Form Panels & Tactile Segmented Inputs                        */
+/* 2. Flat Recessed Read-Only Calculated Results                             */
 /* 3. Explicit Navigation Action Rows                                        */
 /* ========================================================================= */
 
 .form-panel {
   background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid #CBD4E3;
+  border-left: 3.5px solid #5148D8;
   border-radius: 0.875rem;
+  box-shadow: 0 2px 8px -2px rgba(23, 29, 53, 0.06);
+}
+
+.dark .form-panel {
+  background-color: #161E35;
+  border-color: #2E3A5C;
+  border-left: 3.5px solid #7C75EC;
+  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.35);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.3rem;
 }
 
 .form-input {
-  background-color: var(--bg-card);
-  border: 1px solid #CBD2DF;
+  background-color: #FFFFFF;
+  border: 1.5px solid #9AA6BC;
   color: var(--text-primary);
   border-radius: 0.5rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   outline: none;
 }
 
 .dark .form-input {
-  border-color: #33405E;
+  background-color: #0D1222;
+  border-color: #47567A;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .form-input:hover:not(:disabled):not(:focus) {
-  border-color: #A9B4C9;
+  border-color: #6B7894;
 }
 
 .dark .form-input:hover:not(:disabled):not(:focus) {
-  border-color: #4A5A80;
+  border-color: #63749E;
 }
 
 .form-input:focus {
   border-color: #5148D8;
-  box-shadow: 0 0 0 3px rgba(81, 72, 216, 0.15);
+  box-shadow: 0 0 0 3px rgba(81, 72, 216, 0.18);
 }
 
 .dark .form-input:focus {
   border-color: #7C75EC;
-  box-shadow: 0 0 0 3px rgba(124, 117, 236, 0.22);
+  box-shadow: 0 0 0 3px rgba(124, 117, 236, 0.25);
+}
+
+/* Segmented Input Shell with Prefix/Suffix Addon */
+.input-prefix-shell {
+  display: flex;
+  align-items: stretch;
+  background-color: #FFFFFF;
+  border: 1.5px solid #9AA6BC;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dark .input-prefix-shell {
+  background-color: #0D1222;
+  border-color: #47567A;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.input-prefix-shell:hover:not(:focus-within) {
+  border-color: #6B7894;
+}
+
+.dark .input-prefix-shell:hover:not(:focus-within) {
+  border-color: #63749E;
+}
+
+.input-prefix-shell:focus-within {
+  border-color: #5148D8;
+  box-shadow: 0 0 0 3px rgba(81, 72, 216, 0.18);
+}
+
+.dark .input-prefix-shell:focus-within {
+  border-color: #7C75EC;
+  box-shadow: 0 0 0 3px rgba(124, 117, 236, 0.25);
+}
+
+.input-addon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.625rem;
+  background-color: #F1F3F7;
+  color: #4D566E;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  border-right: 1px solid #CBD4E3;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.dark .input-addon {
+  background-color: #1B233B;
+  color: #A9B3CA;
+  border-right-color: #364366;
+}
+
+.input-addon-right {
+  border-right: none;
+  border-left: 1px solid #CBD4E3;
+}
+
+.dark .input-addon-right {
+  border-right: none;
+  border-left-color: #364366;
+}
+
+.input-shell-field {
+  flex: 1 1 0%;
+  min-width: 0;
+  background: transparent;
+  color: var(--text-primary);
+  outline: none;
+  border: none;
 }
 
 .calc-panel {
-  background-color: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
+  background-color: #EEF1F6;
+  border: 1px solid #DFE4EC;
   border-radius: 0.875rem;
+  box-shadow: none;
+}
+
+.dark .calc-panel {
+  background-color: #101524;
+  border-color: #222B43;
 }
 
 .nav-action-row {

@@ -6,11 +6,14 @@ import { IncomeItem } from "@/lib/fna/types";
 import { formatCurrency, generateId } from "@/lib/utils";
 import { ExpenseTrackerView } from "../ExpenseTrackerView";
 import { FormulaKey } from "../FormulaModal";
-import { NumericInput } from "../ui/NumericInput";
 import { WorkspaceHeader } from "./WorkspaceHeader";
 import { WorkspaceStepper, StepperItem } from "./WorkspaceStepper";
 import { GuidedStepFooter } from "./GuidedStepFooter";
-import { AutoSaveBadge } from "./AutoSaveBadge";
+import {
+  EditableSectionHeader,
+  CalculatedSectionHeader,
+  CurrencyInput,
+} from "./FormField";
 import {
   Plus,
   Trash2,
@@ -103,7 +106,6 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
     : cashFlow.essentialMonthlyExpenses;
   const effectiveWants = Math.max(0, cashFlow.totalMonthlyExpenses - effectiveNeeds);
 
-  // Exact reconciliation against engine.ts (income - expenses = monthlyNetSavings, pre-DCA)
   const totalIncome = cashFlow.totalMonthlyIncome;
   const hasIncome = totalIncome > 0;
   const actualSurplus = cashFlow.monthlyNetSavings;
@@ -113,16 +115,13 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
   const wantsPct = hasIncome ? Math.round((effectiveWants / totalIncome) * 100) : 0;
   const savingsPct = hasIncome ? Math.max(0, Math.round((actualSurplus / totalIncome) * 100)) : 0;
 
-  // Target values (50 / 30 / 20)
   const targetNeedsAmt = Math.round(totalIncome * 0.5);
   const targetWantsAmt = Math.round(totalIncome * 0.3);
   const targetSavingsAmt = Math.round(totalIncome * 0.2);
 
-  // DCA deployment inside the available surplus
   const dcaCommitted = cashFlow.totalMonthlyDCAInvestments;
   const unallocatedCash = actualSurplus - dcaCommitted;
 
-  // Income form handlers (auto-save via store)
   const handleAddIncome = () => {
     const newItem: IncomeItem = {
       id: generateId("inc"),
@@ -200,7 +199,6 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
   const wantsVar = getVarianceBadge(wantsPct, 30, false);
   const saveVar = getVarianceBadge(savingsPct, 20, true);
 
-  // Stacked allocation bar widths (safely normalized so bar never overflows 100%)
   const rawTotalSpentAndSaved = Math.max(1, needsPct + wantsPct + savingsPct);
   const barScale = needsPct + wantsPct + savingsPct > 100 ? 100 / rawTotalSpentAndSaved : 1;
 
@@ -214,7 +212,7 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
       {/* A. Compact Workspace Header */}
       <WorkspaceHeader
         title="Monthly Cashflow & Spending"
-        description="Enter your take-home income, review your calculated surplus, and keep spending balanced."
+        description="Enter your take-home income first, then review your calculated surplus and 50/30/20 allocation."
         periodLabel={isYearly ? `${new Date().getFullYear()} · Annual` : `${activeMonthLabel} · Monthly`}
         onBack={() => setDashboardFocusArea("hub")}
         onOpenFormula={() => onOpenFormula("savings_rate")}
@@ -231,346 +229,319 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
       />
 
       {/* ===================================================================== */}
-      {/* STEP 1: INPUT -> CALCULATION -> ANALYSIS -> ACTION                    */}
+      {/* STEP 1: STRICT TOP-TO-BOTTOM INPUT -> CALCULATION -> ANALYSIS -> NAV  */}
       {/* ===================================================================== */}
       {cashflowSubTab === "split" && (
         <div className="space-y-5 animate-in fade-in duration-150">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {/* LEFT COLUMN (DOM 1st on Mobile): C. YOUR MONTHLY INCOME (EDITABLE FORM) */}
-            <section aria-label="Your Monthly Income" className="lg:col-span-5 form-panel p-4 sm:p-5 space-y-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <h2 className="text-sm font-semibold tracking-tight text-fna-text">
-                    Your Monthly Income
-                  </h2>
-                  <p className="text-xs text-fna-subtext mt-0.5 leading-relaxed">
-                    Enter your monthly take-home income to calculate your available spending and savings.
-                  </p>
-                </div>
-                <AutoSaveBadge revisionKey={incomeRevisionKey} />
+          {/* C. FIRST PRIORITY — YOUR MONTHLY INCOME (FULL-WIDTH EDITABLE PANEL) */}
+          <section aria-label="Your Monthly Income" className="form-panel p-4 sm:p-5 space-y-4">
+            <EditableSectionHeader
+              title="Your Monthly Income"
+              description="Enter your monthly take-home income to calculate your available spending and savings."
+              revisionKey={incomeRevisionKey}
+            />
+
+            {profile.incomes.length === 0 ? (
+              <div className="p-5 rounded-xl border border-dashed border-[#9AA6BC] dark:border-[#47567A] bg-fna-surface/40 text-center space-y-2.5">
+                <p className="text-xs text-fna-subtext">No income streams added yet.</p>
+                <button
+                  type="button"
+                  onClick={handleAddIncome}
+                  className="btn-secondary px-3.5 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Income Stream</span>
+                </button>
               </div>
-
-              {profile.incomes.length === 0 ? (
-                <div className="p-4 rounded-xl border border-dashed border-fna-border bg-fna-surface/40 text-center space-y-2">
-                  <p className="text-xs text-fna-subtext">No income streams added yet.</p>
-                  <button
-                    type="button"
-                    onClick={handleAddIncome}
-                    className="btn-secondary px-3 py-1.5 text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {profile.incomes.map((inc, idx) => (
+                  <div
+                    key={inc.id}
+                    className="space-y-2.5 pb-3 md:pb-0 border-b md:border-b-0 border-fna-border last:border-b-0 last:pb-0"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Add Income Stream</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {profile.incomes.map((inc, idx) => (
-                    <div
-                      key={inc.id}
-                      className="space-y-1.5 pb-3 border-b border-fna-border last:border-b-0 last:pb-0"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <label
-                          htmlFor={`income-name-${inc.id}`}
-                          className="text-[11px] font-medium text-fna-subtext"
-                        >
-                          {idx === 0 ? "Primary Income Source" : `Income Stream ${idx + 1}`}
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveIncome(inc.id)}
-                          className="p-1 rounded-md text-fna-muted hover:text-[#D9534F] hover:bg-[#D9534F]/10 transition-colors cursor-pointer"
-                          title="Remove income stream"
-                          aria-label={`Remove ${inc.description || "income stream"}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-fna-text">
+                        {idx === 0 ? "Primary Income Source" : `Income Stream ${idx + 1}`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveIncome(inc.id)}
+                        className="p-1 rounded-md text-fna-muted hover:text-[#D9534F] hover:bg-[#D9534F]/10 transition-colors cursor-pointer"
+                        title="Remove income stream"
+                        aria-label={`Remove ${inc.description || "income stream"}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                      <div className="sm:col-span-7">
+                        <label htmlFor={`income-name-${inc.id}`} className="field-label">
+                          Source Name
+                        </label>
                         <input
                           id={`income-name-${inc.id}`}
                           type="text"
                           value={inc.description}
                           onChange={(e) => handleUpdateIncome(inc.id, { description: e.target.value })}
                           placeholder="e.g. Monthly Base Salary"
-                          className="sm:col-span-7 form-input px-3 py-2 text-xs font-medium min-h-[38px]"
+                          className="form-input w-full px-3 py-2 text-[13px] font-medium min-h-[40px]"
                         />
-
-                        <div className="sm:col-span-5 relative flex items-center">
-                          <span className="absolute left-3 text-[11px] font-medium text-fna-muted pointer-events-none select-none">
-                            {currency}
-                          </span>
-                          <NumericInput
-                            aria-label={`Monthly amount for ${inc.description || `income stream ${idx + 1}`}`}
-                            value={inc.monthlyAmount}
-                            onChange={(val) => handleUpdateIncome(inc.id, { monthlyAmount: Math.max(0, val) })}
-                            placeholder="0"
-                            className="form-input w-full pl-11 pr-3 py-2 text-xs font-semibold tabular-nums text-right min-h-[38px]"
-                          />
-                        </div>
                       </div>
+
+                      <CurrencyInput
+                        id={`income-amt-${inc.id}`}
+                        label="Monthly Take-Home"
+                        currency={currency}
+                        value={inc.monthlyAmount}
+                        onChange={(val) => handleUpdateIncome(inc.id, { monthlyAmount: Math.max(0, val) })}
+                        placeholder="0"
+                        ariaLabel={`Monthly amount for ${inc.description || `income stream ${idx + 1}`}`}
+                        className="sm:col-span-5"
+                      />
                     </div>
-                  ))}
-                </div>
-              )}
-
-              <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
-                <button
-                  type="button"
-                  onClick={handleAddIncome}
-                  className="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Add Income Stream</span>
-                </button>
-
-                {isYearly && (
-                  <span className="text-[11px] text-fna-muted tabular-nums">
-                    Annualised: {formatCurrency(totalIncome * 12, currency, 0, isPrivacyMode)}/yr
-                  </span>
-                )}
+                  </div>
+                ))}
               </div>
-            </section>
+            )}
 
-            {/* RIGHT COLUMN: D. CALCULATED SUMMARY -> E. BUDGET ALLOCATION -> F. EXPENSE NAV */}
-            <div className="lg:col-span-7 space-y-4">
-              {/* D. Monthly Cashflow Summary (FLAT READ-ONLY SURFACE) */}
-              <section aria-label="Monthly Cashflow Summary" className="calc-panel p-4 sm:p-5 space-y-3.5">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fna-subtext">
-                    {isYearly ? "Annual Cashflow Summary" : "Monthly Cashflow Summary"}
-                  </h2>
-                  <span className="text-[10px] font-medium text-fna-muted">
-                    Calculated automatically
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3">
-                  <div>
-                    <span className="text-[11px] text-fna-subtext block">Income</span>
-                    <span className="text-base sm:text-lg font-semibold tabular-nums text-fna-text mt-0.5 block">
-                      {formatCurrency(totalIncome * mult, currency, 0, isPrivacyMode)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] text-fna-subtext block">Expenses</span>
-                    <span className="text-base sm:text-lg font-semibold tabular-nums text-[#C77E20] dark:text-[#F0A44B] mt-0.5 block">
-                      {formatCurrency(cashFlow.totalMonthlyExpenses * mult, currency, 0, isPrivacyMode)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] text-fna-subtext block">
-                      {isDeficit ? "Deficit" : "Available Surplus"}
-                    </span>
-                    <span
-                      className={`text-base sm:text-lg font-semibold tabular-nums mt-0.5 block ${
-                        isDeficit ? "text-[#D9534F]" : "text-[#16A47B]"
-                      }`}
-                    >
-                      {isDeficit ? "-" : ""}
-                      {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-[11px] text-fna-subtext block">Savings Rate</span>
-                    <span
-                      className={`text-base sm:text-lg font-semibold tabular-nums mt-0.5 block ${
-                        isDeficit
-                          ? "text-[#D9534F]"
-                          : cashFlow.savingsRatePercentage >= 20
-                          ? "text-[#16A47B]"
-                          : "text-fna-text"
-                      }`}
-                    >
-                      {cashFlow.savingsRatePercentage}%
-                    </span>
-                  </div>
-                </div>
-
-                {isDeficit && (
-                  <p className="text-[11px] text-[#D9534F] pt-2 border-t border-fna-border flex items-start gap-1.5">
-                    <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    <span>
-                      Your expenses exceed income by {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
-                      {periodUnit}. Review your expenses in Step 2 to restore a positive surplus.
-                    </span>
-                  </p>
-                )}
-
-                {!hasIncome && !isDeficit && (
-                  <p className="text-[11px] text-fna-subtext pt-2 border-t border-fna-border">
-                    Add your monthly take-home income on the left to calculate your surplus and savings rate.
-                  </p>
-                )}
-              </section>
-
-              {/* E. Monthly Budget Allocation — 50 / 30 / 20 Target vs Actual */}
-              <section aria-label="Monthly Budget Allocation" className="calc-panel p-4 sm:p-5 space-y-4">
-                <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-fna-subtext">
-                    {isYearly ? "Annual Budget Allocation (50/30/20)" : "Monthly Budget Allocation (50/30/20)"}
-                  </h2>
-                  <span className="text-[11px] text-fna-muted tabular-nums">
-                    Target: 50% · 30% · 20%
-                  </span>
-                </div>
-
-                {/* Actual Stacked Bar */}
-                <div className="space-y-1.5">
-                  <div className="w-full h-2.5 rounded-full bg-fna-card border border-fna-border overflow-hidden flex">
-                    {hasIncome ? (
-                      <>
-                        <div
-                          className="h-full bg-[#F0A44B] transition-all duration-300"
-                          style={{ width: `${Math.max(0, needsPct * barScale)}%` }}
-                          title={`Needs: ${needsPct}%`}
-                        />
-                        <div
-                          className="h-full bg-[#5148D8] transition-all duration-300"
-                          style={{ width: `${Math.max(0, wantsPct * barScale)}%` }}
-                          title={`Wants: ${wantsPct}%`}
-                        />
-                        {actualSurplus > 0 && (
-                          <div
-                            className="h-full bg-[#16A47B] transition-all duration-300"
-                            style={{ width: `${Math.max(0, savingsPct * barScale)}%` }}
-                            title={`Savings / Investments: ${savingsPct}%`}
-                          />
-                        )}
-                      </>
-                    ) : (
-                      <div className="h-full w-full bg-fna-border/40" />
-                    )}
-                  </div>
-
-                  {/* Subtle Target Reference Markers */}
-                  <div className="relative h-2 text-[9px] text-fna-muted select-none">
-                    <span className="absolute left-[50%] -translate-x-1/2">50%</span>
-                    <span className="absolute left-[80%] -translate-x-1/2">80%</span>
-                  </div>
-                </div>
-
-                {/* Category Comparison Rows */}
-                <div className="divide-y divide-fna-border border-t border-fna-border">
-                  {/* Needs */}
-                  <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#F0A44B] shrink-0" />
-                      <div className="min-w-0">
-                        <span className="font-semibold text-fna-text block">Needs</span>
-                        <span className="text-[11px] text-fna-muted tabular-nums">
-                          Target 50% ({formatCurrency(targetNeedsAmt * mult, currency, 0, isPrivacyMode)})
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0 tabular-nums">
-                      <span className="font-semibold text-fna-text block">
-                        {needsPct}% · {formatCurrency(effectiveNeeds * mult, currency, 0, isPrivacyMode)}
-                      </span>
-                      <span className={`text-[11px] font-medium ${needsVar.cls}`}>{needsVar.text}</span>
-                    </div>
-                  </div>
-
-                  {/* Wants */}
-                  <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#5148D8] shrink-0" />
-                      <div className="min-w-0">
-                        <span className="font-semibold text-fna-text block">Wants</span>
-                        <span className="text-[11px] text-fna-muted tabular-nums">
-                          Target 30% ({formatCurrency(targetWantsAmt * mult, currency, 0, isPrivacyMode)})
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0 tabular-nums">
-                      <span className="font-semibold text-fna-text block">
-                        {wantsPct}% · {formatCurrency(effectiveWants * mult, currency, 0, isPrivacyMode)}
-                      </span>
-                      <span className={`text-[11px] font-medium ${wantsVar.cls}`}>{wantsVar.text}</span>
-                    </div>
-                  </div>
-
-                  {/* Savings / Investments (Pre-DCA Surplus reconciled to 100%) */}
-                  <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#16A47B] shrink-0" />
-                      <div className="min-w-0">
-                        <span className="font-semibold text-fna-text block">Savings / Investments</span>
-                        <span className="text-[11px] text-fna-muted tabular-nums">
-                          Target 20% ({formatCurrency(targetSavingsAmt * mult, currency, 0, isPrivacyMode)})
-                        </span>
-                      </div>
-                    </div>
-                    <div className="text-right shrink-0 tabular-nums">
-                      <span className={`font-semibold block ${isDeficit ? "text-[#D9534F]" : "text-fna-text"}`}>
-                        {savingsPct}% · {isDeficit ? "-" : ""}
-                        {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
-                      </span>
-                      <span className={`text-[11px] font-medium ${saveVar.cls}`}>{saveVar.text}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Transparent DCA Allocation Footnote */}
-                {dcaCommitted > 0 && (
-                  <div className="pt-2.5 border-t border-fna-border text-[11px] text-fna-subtext flex items-start gap-1.5 leading-relaxed">
-                    <Info className="w-3.5 h-3.5 text-fna-muted shrink-0 mt-0.5" />
-                    <span className="tabular-nums">
-                      {unallocatedCash >= 0 ? (
-                        <>
-                          Of your {formatCurrency(Math.max(0, actualSurplus) * mult, currency, 0, isPrivacyMode)}
-                          {periodUnit} surplus,{" "}
-                          <strong className="text-fna-text font-medium">
-                            {formatCurrency(dcaCommitted * mult, currency, 0, isPrivacyMode)}
-                          </strong>{" "}
-                          is planned for monthly DCA and{" "}
-                          <strong className="text-fna-text font-medium">
-                            {formatCurrency(unallocatedCash * mult, currency, 0, isPrivacyMode)}
-                          </strong>{" "}
-                          remains unallocated cash.
-                        </>
-                      ) : (
-                        <>
-                          Your planned DCA ({formatCurrency(dcaCommitted * mult, currency, 0, isPrivacyMode)}
-                          {periodUnit}) exceeds your available surplus by{" "}
-                          <strong className="text-[#D9534F] font-medium">
-                            {formatCurrency(Math.abs(unallocatedCash) * mult, currency, 0, isPrivacyMode)}
-                          </strong>
-                          . Adjust DCA in Wealth or review expenses in Step 2.
-                        </>
-                      )}
-                    </span>
-                  </div>
-                )}
-              </section>
-
-              {/* F. Spending Audit & Bills Summary + Explicit Navigation Action */}
+            <div className="pt-3 border-t border-fna-border flex items-center justify-between gap-2 flex-wrap">
               <button
                 type="button"
-                onClick={() => setCashflowSubTab("audit")}
-                className="nav-action-row w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer group"
+                onClick={handleAddIncome}
+                className="btn-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <div className="min-w-0 space-y-0.5">
-                  <div className="text-xs font-semibold text-fna-text">
-                    Manage Monthly Expenses
-                  </div>
-                  <p className="text-[11px] text-fna-subtext tabular-nums truncate">
-                    Needs {formatCurrency(effectiveNeeds, currency, 0, isPrivacyMode)} ({needsCount}) · Wants{" "}
-                    {formatCurrency(effectiveWants, currency, 0, isPrivacyMode)} ({wantsCount}) ·{" "}
-                    {profile.expenses.length} active {profile.expenses.length === 1 ? "item" : "items"}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1 text-xs font-semibold text-[#5148D8] dark:text-[#9892F2] shrink-0">
-                  <span className="hidden sm:inline">Audit</span>
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </div>
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Income Stream</span>
               </button>
+
+              {isYearly && (
+                <span className="text-[11px] text-fna-muted tabular-nums">
+                  Annualised take-home: {formatCurrency(totalIncome * 12, currency, 0, isPrivacyMode)}/yr
+                </span>
+              )}
             </div>
-          </div>
+          </section>
+
+          {/* D. SECOND PRIORITY — FLAT READ-ONLY MONTHLY CASHFLOW SUMMARY */}
+          <section aria-label="Monthly Cashflow Summary" className="calc-panel p-4 sm:p-5 space-y-3.5">
+            <CalculatedSectionHeader
+              title={isYearly ? "Annual Cashflow Summary" : "Monthly Cashflow Summary"}
+              subtitle="Calculated automatically · Read-Only"
+            />
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552]">
+              <div className="sm:pr-4">
+                <span className="text-[11px] text-fna-subtext block">Income</span>
+                <span className="text-lg font-semibold tabular-nums text-fna-text mt-0.5 block">
+                  {formatCurrency(totalIncome * mult, currency, 0, isPrivacyMode)}
+                </span>
+              </div>
+
+              <div className="sm:px-4">
+                <span className="text-[11px] text-fna-subtext block">Expenses</span>
+                <span className="text-lg font-semibold tabular-nums text-[#C77E20] dark:text-[#F0A44B] mt-0.5 block">
+                  {formatCurrency(cashFlow.totalMonthlyExpenses * mult, currency, 0, isPrivacyMode)}
+                </span>
+              </div>
+
+              <div className="sm:px-4">
+                <span className="text-[11px] text-fna-subtext block">
+                  {isDeficit ? "Monthly Deficit" : "Available Surplus"}
+                </span>
+                <span
+                  className={`text-lg font-semibold tabular-nums mt-0.5 block ${
+                    isDeficit ? "text-[#D9534F]" : "text-[#16A47B]"
+                  }`}
+                >
+                  {isDeficit ? "-" : ""}
+                  {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
+                </span>
+              </div>
+
+              <div className="sm:pl-4">
+                <span className="text-[11px] text-fna-subtext block">Savings Rate</span>
+                <span
+                  className={`text-lg font-semibold tabular-nums mt-0.5 block ${
+                    isDeficit
+                      ? "text-[#D9534F]"
+                      : cashFlow.savingsRatePercentage >= 20
+                      ? "text-[#16A47B]"
+                      : "text-fna-text"
+                  }`}
+                >
+                  {cashFlow.savingsRatePercentage}%
+                </span>
+              </div>
+            </div>
+
+            {isDeficit && (
+              <p className="text-[11px] text-[#D9534F] pt-2.5 border-t border-[#D5DCE8] dark:border-[#2A3552] flex items-start gap-1.5">
+                <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>
+                  Your expenses exceed income by {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
+                  {periodUnit}. Review your expenses in Step 2 to restore a positive surplus.
+                </span>
+              </p>
+            )}
+
+            {!hasIncome && !isDeficit && (
+              <p className="text-[11px] text-fna-subtext pt-2.5 border-t border-[#D5DCE8] dark:border-[#2A3552]">
+                Enter your monthly take-home income above to calculate your surplus and savings rate.
+              </p>
+            )}
+          </section>
+
+          {/* E. THIRD PRIORITY — MONTHLY BUDGET ALLOCATION (50/30/20) */}
+          <section aria-label="Monthly Budget Allocation" className="calc-panel p-4 sm:p-5 space-y-4">
+            <CalculatedSectionHeader
+              title={isYearly ? "Annual Budget Allocation (50/30/20)" : "Monthly Budget Allocation (50/30/20)"}
+              subtitle="Target: 50% Needs · 30% Wants · 20% Savings"
+            />
+
+            {/* Stacked Bar */}
+            <div className="space-y-1.5">
+              <div className="w-full h-2.5 rounded-full bg-[#DCE2EC] dark:bg-[#1E263D] overflow-hidden flex">
+                {hasIncome ? (
+                  <>
+                    <div
+                      className="h-full bg-[#F0A44B] transition-all duration-300"
+                      style={{ width: `${Math.max(0, needsPct * barScale)}%` }}
+                      title={`Needs: ${needsPct}%`}
+                    />
+                    <div
+                      className="h-full bg-[#5148D8] transition-all duration-300"
+                      style={{ width: `${Math.max(0, wantsPct * barScale)}%` }}
+                      title={`Wants: ${wantsPct}%`}
+                    />
+                    {actualSurplus > 0 && (
+                      <div
+                        className="h-full bg-[#16A47B] transition-all duration-300"
+                        style={{ width: `${Math.max(0, savingsPct * barScale)}%` }}
+                        title={`Savings / Investments: ${savingsPct}%`}
+                      />
+                    )}
+                  </>
+                ) : null}
+              </div>
+
+              <div className="relative h-3 text-[9px] text-fna-muted select-none">
+                <span className="absolute left-[50%] -translate-x-1/2">50%</span>
+                <span className="absolute left-[80%] -translate-x-1/2">80%</span>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#D5DCE8] dark:divide-[#2A3552] border-t border-[#D5DCE8] dark:border-[#2A3552]">
+              <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#F0A44B] shrink-0" />
+                  <div className="min-w-0">
+                    <span className="font-semibold text-fna-text block">Needs</span>
+                    <span className="text-[11px] text-fna-muted tabular-nums">
+                      Target 50% ({formatCurrency(targetNeedsAmt * mult, currency, 0, isPrivacyMode)})
+                    </span>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className="font-semibold text-fna-text block">
+                    {needsPct}% · {formatCurrency(effectiveNeeds * mult, currency, 0, isPrivacyMode)}
+                  </span>
+                  <span className={`text-[11px] font-medium ${needsVar.cls}`}>{needsVar.text}</span>
+                </div>
+              </div>
+
+              <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#5148D8] shrink-0" />
+                  <div className="min-w-0">
+                    <span className="font-semibold text-fna-text block">Wants</span>
+                    <span className="text-[11px] text-fna-muted tabular-nums">
+                      Target 30% ({formatCurrency(targetWantsAmt * mult, currency, 0, isPrivacyMode)})
+                    </span>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className="font-semibold text-fna-text block">
+                    {wantsPct}% · {formatCurrency(effectiveWants * mult, currency, 0, isPrivacyMode)}
+                  </span>
+                  <span className={`text-[11px] font-medium ${wantsVar.cls}`}>{wantsVar.text}</span>
+                </div>
+              </div>
+
+              <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#16A47B] shrink-0" />
+                  <div className="min-w-0">
+                    <span className="font-semibold text-fna-text block">Savings / Investments</span>
+                    <span className="text-[11px] text-fna-muted tabular-nums">
+                      Target 20% ({formatCurrency(targetSavingsAmt * mult, currency, 0, isPrivacyMode)})
+                    </span>
+                  </div>
+                </div>
+                <div className="text-right shrink-0 tabular-nums">
+                  <span className={`font-semibold block ${isDeficit ? "text-[#D9534F]" : "text-fna-text"}`}>
+                    {savingsPct}% · {isDeficit ? "-" : ""}
+                    {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
+                  </span>
+                  <span className={`text-[11px] font-medium ${saveVar.cls}`}>{saveVar.text}</span>
+                </div>
+              </div>
+            </div>
+
+            {dcaCommitted > 0 && (
+              <div className="pt-2.5 border-t border-[#D5DCE8] dark:border-[#2A3552] text-[11px] text-fna-subtext flex items-start gap-1.5 leading-relaxed">
+                <Info className="w-3.5 h-3.5 text-fna-muted shrink-0 mt-0.5" />
+                <span className="tabular-nums">
+                  {unallocatedCash >= 0 ? (
+                    <>
+                      Of your {formatCurrency(Math.max(0, actualSurplus) * mult, currency, 0, isPrivacyMode)}
+                      {periodUnit} surplus,{" "}
+                      <strong className="text-fna-text font-medium">
+                        {formatCurrency(dcaCommitted * mult, currency, 0, isPrivacyMode)}
+                      </strong>{" "}
+                      is planned for monthly DCA and{" "}
+                      <strong className="text-fna-text font-medium">
+                        {formatCurrency(unallocatedCash * mult, currency, 0, isPrivacyMode)}
+                      </strong>{" "}
+                      remains unallocated cash.
+                    </>
+                  ) : (
+                    <>
+                      Your planned DCA ({formatCurrency(dcaCommitted * mult, currency, 0, isPrivacyMode)}
+                      {periodUnit}) exceeds your available surplus by{" "}
+                      <strong className="text-[#D9534F] font-medium">
+                        {formatCurrency(Math.abs(unallocatedCash) * mult, currency, 0, isPrivacyMode)}
+                      </strong>
+                      . Adjust DCA in Wealth or review expenses in Step 2.
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
+          </section>
+
+          {/* F. SPENDING AUDIT & BILLS — EXPLICIT NAVIGATION SUMMARY ROW */}
+          <button
+            type="button"
+            onClick={() => setCashflowSubTab("audit")}
+            className="nav-action-row w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer group"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <div className="text-xs font-semibold text-fna-text">
+                Manage Monthly Expenses
+              </div>
+              <p className="text-[11px] text-fna-subtext tabular-nums truncate">
+                Needs {formatCurrency(effectiveNeeds, currency, 0, isPrivacyMode)} ({needsCount}) · Wants{" "}
+                {formatCurrency(effectiveWants, currency, 0, isPrivacyMode)} ({wantsCount}) ·{" "}
+                {profile.expenses.length} active {profile.expenses.length === 1 ? "item" : "items"}
+              </p>
+            </div>
+            <div className="flex items-center gap-1 text-xs font-semibold text-[#5148D8] dark:text-[#9892F2] shrink-0">
+              <span>Open</span>
+              <ChevronRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </button>
 
           <GuidedStepFooter
             helperText="Step 1 of 3 · Income & budget overview"
@@ -580,9 +551,7 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* STEP 2: SPENDING AUDIT & BILLS                                        */}
-      {/* ===================================================================== */}
+      {/* STEP 2: SPENDING AUDIT & BILLS */}
       {cashflowSubTab === "audit" && (
         <div className="space-y-4 animate-in fade-in duration-150">
           <ExpenseTrackerView />
@@ -596,13 +565,10 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
         </div>
       )}
 
-      {/* ===================================================================== */}
-      {/* STEP 3: CHECK-IN & PAST LOGS                                          */}
-      {/* ===================================================================== */}
+      {/* STEP 3: CHECK-IN & PAST LOGS */}
       {cashflowSubTab === "history" && (
         <div className="space-y-5 animate-in fade-in duration-150">
-          {/* Active Month Check-In Status & Primary Action */}
-          <div className="form-panel p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="surface-card p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-sm font-semibold text-fna-text">
@@ -656,33 +622,31 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
             </div>
           </div>
 
-          {/* Read-Only Historical Records */}
           <section aria-label="Archived Monthly Snapshots" className="calc-panel p-4 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-fna-subtext flex items-center gap-1.5">
-                <History className="w-3.5 h-3.5" />
-                <span>Past Monthly Logs ({sortedLogs.length})</span>
-              </h3>
-              <button
-                type="button"
-                onClick={onOpenHistory}
-                className="text-xs font-medium text-[#5148D8] dark:text-[#9892F2] hover:underline inline-flex items-center gap-1 cursor-pointer"
-              >
-                <span>Open Full History</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
+            <CalculatedSectionHeader
+              title={`Past Monthly Logs (${sortedLogs.length})`}
+              rightSlot={
+                <button
+                  type="button"
+                  onClick={onOpenHistory}
+                  className="text-xs font-medium text-[#5148D8] dark:text-[#9892F2] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Open Full History</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              }
+            />
 
             {sortedLogs.length === 0 ? (
-              <div className="p-6 text-center text-xs text-fna-muted border border-dashed border-fna-border rounded-xl bg-fna-card">
+              <div className="p-6 text-center text-xs text-fna-muted border border-dashed border-[#CBD4E3] dark:border-[#2E3A5C] rounded-xl">
                 No monthly snapshots archived yet. Click &ldquo;Log Snapshot&rdquo; or &ldquo;Complete Check-In&rdquo; above to save your first record.
               </div>
             ) : (
-              <div className="divide-y divide-fna-border border border-fna-border rounded-xl bg-fna-card overflow-hidden">
+              <div className="divide-y divide-[#D5DCE8] dark:divide-[#2A3552] border-t border-[#D5DCE8] dark:border-[#2A3552]">
                 {sortedLogs.map((log) => (
                   <div
                     key={log.id}
-                    className="px-4 py-3 flex items-center justify-between gap-3 text-xs"
+                    className="py-3 flex items-center justify-between gap-3 text-xs"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">

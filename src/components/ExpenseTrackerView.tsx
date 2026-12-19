@@ -4,8 +4,11 @@ import React, { useMemo, useState } from "react";
 import { useFinancialStore } from "@/context/financial-store";
 import { ExpenseCategory, ExpenseItem } from "@/lib/fna/types";
 import { formatCurrency, generateId } from "@/lib/utils";
-import { NumericInput } from "./ui/NumericInput";
-import { AutoSaveBadge } from "./workspace/AutoSaveBadge";
+import {
+  EditableSectionHeader,
+  CalculatedSectionHeader,
+  CurrencyInput,
+} from "./workspace/FormField";
 import { Plus, Trash2, Scissors } from "lucide-react";
 import {
   PieChart as RechartsPie,
@@ -114,17 +117,11 @@ export const ExpenseTrackerView: React.FC = () => {
     <div className="space-y-5">
       {/* 1. INPUT FIRST: Monthly Expenses Editor */}
       <section aria-label="Monthly Expenses Form" className="form-panel p-4 sm:p-5 space-y-4">
-        <div className="flex items-start justify-between gap-2 flex-wrap">
-          <div>
-            <h2 className="text-sm font-semibold tracking-tight text-fna-text">
-              Your Monthly Expenses ({profile.expenses.length})
-            </h2>
-            <p className="text-xs text-fna-subtext mt-0.5">
-              Classify each bill as a Need or Want so your 50/30/20 allocation updates accurately.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <AutoSaveBadge revisionKey={revisionKey} />
+        <EditableSectionHeader
+          title={`Your Monthly Expenses (${profile.expenses.length})`}
+          description="Classify each bill as a Need or Want so your 50/30/20 allocation updates accurately."
+          revisionKey={revisionKey}
+          rightSlot={
             <button
               type="button"
               onClick={() => addQuickExpense("", 0, "other", true)}
@@ -133,8 +130,8 @@ export const ExpenseTrackerView: React.FC = () => {
               <Plus className="w-3.5 h-3.5" />
               <span>Add Expense</span>
             </button>
-          </div>
-        </div>
+          }
+        />
 
         {/* 1-Tap Quick Add Chips */}
         <div className="flex flex-wrap items-center gap-1.5">
@@ -173,31 +170,27 @@ export const ExpenseTrackerView: React.FC = () => {
                       onChange={(e) => updateExpense(exp.id, { description: e.target.value })}
                       placeholder="e.g. Rent, Groceries, Transit"
                       aria-label="Expense description"
-                      className="sm:col-span-6 form-input px-3 py-2 text-xs font-medium min-h-[38px]"
+                      className="sm:col-span-6 form-input px-3 py-2 text-[13px] font-medium min-h-[40px]"
                     />
 
                     <select
                       value={exp.isEssential ? "need" : "want"}
                       onChange={(e) => updateExpense(exp.id, { isEssential: e.target.value === "need" })}
                       aria-label={`Classification for ${exp.description || "expense"}`}
-                      className="sm:col-span-2 form-input px-2.5 py-2 text-xs font-medium min-h-[38px] cursor-pointer"
+                      className="sm:col-span-2 form-input px-2.5 py-2 text-[13px] font-medium min-h-[40px] cursor-pointer"
                     >
                       <option value="need">Need</option>
                       <option value="want">Want</option>
                     </select>
 
-                    <div className="sm:col-span-3 relative flex items-center">
-                      <span className="absolute left-3 text-[11px] font-medium text-fna-muted pointer-events-none select-none">
-                        {currency}
-                      </span>
-                      <NumericInput
-                        value={exp.monthlyAmount}
-                        onChange={(val) => updateExpense(exp.id, { monthlyAmount: Math.max(0, val) })}
-                        placeholder="0"
-                        aria-label={`Monthly amount for ${exp.description || "expense"}`}
-                        className="form-input w-full pl-11 pr-3 py-2 text-xs font-semibold tabular-nums text-right min-h-[38px]"
-                      />
-                    </div>
+                    <CurrencyInput
+                      currency={currency}
+                      value={exp.monthlyAmount}
+                      onChange={(val) => updateExpense(exp.id, { monthlyAmount: Math.max(0, val) })}
+                      placeholder="0"
+                      ariaLabel={`Monthly amount for ${exp.description || "expense"}`}
+                      className="sm:col-span-3"
+                    />
 
                     <div className="sm:col-span-1 flex justify-end">
                       <button
@@ -238,39 +231,35 @@ export const ExpenseTrackerView: React.FC = () => {
 
       {/* 2. CALCULATION SECOND: Flat Read-Only Summary */}
       <section aria-label="Expense Summary" className="calc-panel p-4 sm:p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[11px] font-semibold uppercase tracking-wider text-fna-subtext">
-            Calculated Spending Summary
-          </h3>
-          <span className="text-[11px] text-fna-muted tabular-nums">
-            {needsPct}% Needs · {wantsPct}% Wants · {savingsPct}% Surplus
-          </span>
-        </div>
+        <CalculatedSectionHeader
+          title="Calculated Spending Summary"
+          subtitle={`${needsPct}% Needs · ${wantsPct}% Wants · ${savingsPct}% Surplus`}
+        />
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
-          <div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552] text-xs tabular-nums">
+          <div className="sm:pr-4">
             <span className="text-[11px] text-fna-subtext block">Total Needs</span>
-            <span className="text-base font-semibold text-fna-text mt-0.5 block">
+            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
               {formatCurrency(needsSpend, currency, 0, isPrivacyMode)}
             </span>
           </div>
-          <div>
+          <div className="sm:px-4">
             <span className="text-[11px] text-fna-subtext block">Total Wants</span>
-            <span className="text-base font-semibold text-fna-text mt-0.5 block">
+            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
               {formatCurrency(wantsSpend, currency, 0, isPrivacyMode)}
             </span>
           </div>
-          <div>
+          <div className="sm:px-4">
             <span className="text-[11px] text-fna-subtext block">Total Expenses</span>
-            <span className="text-base font-semibold text-[#C77E20] dark:text-[#F0A44B] mt-0.5 block">
+            <span className="text-lg font-semibold text-[#C77E20] dark:text-[#F0A44B] mt-0.5 block">
               {formatCurrency(cashFlow.totalMonthlyExpenses, currency, 0, isPrivacyMode)}
             </span>
           </div>
-          <div>
+          <div className="sm:pl-4">
             <span className="text-[11px] text-fna-subtext block">
               {isDeficit ? "Monthly Deficit" : "Remaining Surplus"}
             </span>
-            <span className={`text-base font-semibold mt-0.5 block ${isDeficit ? "text-[#D9534F]" : "text-[#16A47B]"}`}>
+            <span className={`text-lg font-semibold mt-0.5 block ${isDeficit ? "text-[#D9534F]" : "text-[#16A47B]"}`}>
               {isDeficit ? "-" : ""}
               {formatCurrency(Math.abs(surplus), currency, 0, isPrivacyMode)}
             </span>
@@ -358,22 +347,22 @@ export const ExpenseTrackerView: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
-            <div className="p-2.5 rounded-lg bg-fna-card border border-fna-border">
+          <div className="grid grid-cols-3 divide-x divide-[#D5DCE8] dark:divide-[#2A3552] pt-2 border-t border-[#D5DCE8] dark:border-[#2A3552] text-center tabular-nums">
+            <div className="px-2">
               <span className="text-[10px] text-fna-muted block">5 Years</span>
-              <span className="text-xs font-semibold text-fna-text mt-0.5 block">
+              <span className="text-sm font-semibold text-fna-text mt-0.5 block">
                 {formatCurrency(calculateFV(cutbackAmount, 5), currency, 0, isPrivacyMode)}
               </span>
             </div>
-            <div className="p-2.5 rounded-lg bg-fna-card border border-fna-border">
+            <div className="px-2">
               <span className="text-[10px] text-fna-muted block">10 Years</span>
-              <span className="text-xs font-semibold text-[#16A47B] mt-0.5 block">
+              <span className="text-sm font-semibold text-[#16A47B] mt-0.5 block">
                 {formatCurrency(calculateFV(cutbackAmount, 10), currency, 0, isPrivacyMode)}
               </span>
             </div>
-            <div className="p-2.5 rounded-lg bg-fna-card border border-fna-border">
+            <div className="px-2">
               <span className="text-[10px] text-fna-muted block">20 Years</span>
-              <span className="text-xs font-semibold text-[#5148D8] dark:text-[#9892F2] mt-0.5 block">
+              <span className="text-sm font-semibold text-[#5148D8] dark:text-[#9892F2] mt-0.5 block">
                 {formatCurrency(calculateFV(cutbackAmount, 20), currency, 0, isPrivacyMode)}
               </span>
             </div>
