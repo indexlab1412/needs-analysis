@@ -136,29 +136,28 @@ export const GoalsWorkspace: React.FC<GoalsWorkspaceProps> = ({
           {/* 3. CALCULATION SUMMARY */}
           <section aria-label="Goals Summary" className="calc-panel p-4 sm:p-5 space-y-3">
             <CalculatedSectionHeader title="Combined Goals & Retirement Summary" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552] text-xs tabular-nums">
-              <div className="xl:pr-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Active Goals</span>
+            <div className="bento-2x2">
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Active Goals</span>
                 <KeyFigure
                   value={computedGoals.length}
                   formatFn={(v) => `${Math.round(v)}`}
+                  suffix={computedGoals.length === 1 ? " Goal" : " Goals"}
                   size="hero"
-                  className="mt-1"
                 />
               </div>
-              <div className="xl:px-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">On Track</span>
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">On Track</span>
                 <KeyFigure
                   value={onTrackCount}
                   formatFn={(v) => `${Math.round(v)}`}
                   suffix={` / ${computedGoals.length}`}
                   size="hero"
                   tone="success"
-                  className="mt-1"
                 />
               </div>
-              <div className="xl:px-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Monthly Funding Needed</span>
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Monthly Funding Needed</span>
                 <KeyFigure
                   value={totalMonthlyNeeded}
                   formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
@@ -166,17 +165,15 @@ export const GoalsWorkspace: React.FC<GoalsWorkspaceProps> = ({
                   isMasked={isPrivacyMode}
                   size="hero"
                   tone="indigo"
-                  className="mt-1"
                 />
               </div>
-              <div className="xl:pl-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Private Nest Egg Needed</span>
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Private Nest Egg Needed</span>
                 <KeyFigure
                   value={retirementDetails.totalNestEggRequired}
                   formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                   isMasked={isPrivacyMode}
                   size="hero"
-                  className="mt-1"
                 />
               </div>
             </div>

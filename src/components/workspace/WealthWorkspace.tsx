@@ -378,31 +378,29 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
               <section aria-label="Balance Sheet Summary" className="calc-panel p-4 sm:p-5 space-y-3">
                 <CalculatedSectionHeader title="Balance Sheet Summary" />
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552] text-xs tabular-nums">
-                  <div className="xl:pr-4 min-w-0">
-                    <span className="text-[11px] text-fna-subtext block">Total Assets</span>
+                <div className="bento-2x2">
+                  <div className="bento-cell">
+                    <span className="text-[11px] font-medium text-fna-subtext block">Total Assets</span>
                     <KeyFigure
                       value={netWorth.totalAssets}
                       formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                       isMasked={isPrivacyMode}
                       size="hero"
-                      className="mt-1"
                     />
                   </div>
-                  <div className="xl:px-4 min-w-0">
-                    <span className="text-[11px] text-fna-subtext block">Total Loans</span>
+                  <div className="bento-cell">
+                    <span className="text-[11px] font-medium text-fna-subtext block">Total Loans</span>
                     <KeyFigure
                       value={netWorth.totalLiabilities}
                       formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                       isMasked={isPrivacyMode}
                       size="hero"
                       tone={netWorth.totalLiabilities > 0 ? "error" : "default"}
-                      className="mt-1"
                     />
                   </div>
-                  <div className="xl:px-4 min-w-0">
+                  <div className="bento-cell">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-[11px] text-fna-subtext">Net Worth</span>
+                      <span className="text-[11px] font-medium text-fna-subtext">Net Worth</span>
                       {netWorth.netWorth < 0 && <CriticalBadge label="Negative" tone="error" />}
                     </div>
                     <KeyFigure
@@ -411,18 +409,16 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
                       isMasked={isPrivacyMode}
                       size="hero"
                       tone={netWorth.netWorth >= 0 ? "success" : "error"}
-                      className="mt-1"
                     />
                   </div>
-                  <div className="xl:pl-4 min-w-0">
-                    <span className="text-[11px] text-fna-subtext block">Debt-to-Income</span>
+                  <div className="bento-cell">
+                    <span className="text-[11px] font-medium text-fna-subtext block">Debt-to-Income</span>
                     <KeyFigure
                       value={cashFlow.debtToIncomeRatio}
                       formatFn={(v) => `${Math.round(v)}`}
                       suffix="%"
                       size="hero"
                       tone={cashFlow.debtToIncomeRatio > 35 ? "warning" : "default"}
-                      className="mt-1"
                     />
                   </div>
                 </div>
@@ -577,9 +573,9 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
               {/* 2. CALCULATION SECOND */}
               <section aria-label="Retirement Projection Summary" className="calc-panel p-4 sm:p-5 space-y-3">
                 <CalculatedSectionHeader title="Retirement Projection Summary" />
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552] text-xs tabular-nums">
-                  <div className="xl:pr-4 min-w-0">
-                    <span className="text-[11px] text-fna-subtext block">Monthly DCA</span>
+                <div className="bento-2x2">
+                  <div className="bento-cell">
+                    <span className="text-[11px] font-medium text-fna-subtext block">Monthly DCA</span>
                     <KeyFigure
                       value={cashFlow.totalMonthlyDCAInvestments}
                       formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
@@ -587,38 +583,34 @@ export const WealthWorkspace: React.FC<WealthWorkspaceProps> = ({
                       isMasked={isPrivacyMode}
                       size="hero"
                       tone="indigo"
-                      className="mt-1"
                     />
                   </div>
-                  <div className="xl:px-4 min-w-0">
-                    <span className="text-[11px] text-fna-subtext block">Projected at Age {profile.targetRetirementAge}</span>
+                  <div className="bento-cell">
+                    <span className="text-[11px] font-medium text-fna-subtext block">Projected at Age {profile.targetRetirementAge}</span>
                     <KeyFigure
                       value={retirementDetails.projectedAccumulation}
                       formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                       isMasked={isPrivacyMode}
                       size="hero"
-                      className="mt-1"
                     />
                   </div>
-                  <div className="xl:px-4 min-w-0">
-                    <span className="text-[11px] text-fna-subtext block">Nest Egg Needed</span>
+                  <div className="bento-cell">
+                    <span className="text-[11px] font-medium text-fna-subtext block">Nest Egg Needed</span>
                     <KeyFigure
                       value={retirementDetails.totalNestEggRequired}
                       formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                       isMasked={isPrivacyMode}
                       size="hero"
-                      className="mt-1"
                     />
                   </div>
-                  <div className="xl:pl-4 min-w-0">
-                    <span className="text-[11px] text-fna-subtext block">Coverage Ratio</span>
+                  <div className="bento-cell">
+                    <span className="text-[11px] font-medium text-fna-subtext block">Coverage Ratio</span>
                     <KeyFigure
                       value={retirementShortfall?.coverageRatio ?? 0}
                       formatFn={(v) => `${Math.round(v)}`}
                       suffix="%"
                       size="hero"
                       tone={(retirementShortfall?.coverageRatio || 0) >= 100 ? "success" : "warning"}
-                      className="mt-1"
                     />
                   </div>
                 </div>

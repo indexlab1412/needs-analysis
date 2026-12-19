@@ -332,33 +332,31 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
               subtitle="Calculated automatically · Read-Only"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552]">
-              <div className="xl:pr-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Income</span>
+            <div className="bento-2x2">
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Income</span>
                 <KeyFigure
                   value={totalIncome * mult}
                   formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                   isMasked={isPrivacyMode}
                   size="hero"
-                  className="mt-1"
                 />
               </div>
 
-              <div className="xl:px-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Expenses</span>
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Expenses</span>
                 <KeyFigure
                   value={cashFlow.totalMonthlyExpenses * mult}
                   formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                   isMasked={isPrivacyMode}
                   size="hero"
                   tone="warning"
-                  className="mt-1"
                 />
               </div>
 
-              <div className="xl:px-4 min-w-0">
+              <div className="bento-cell">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] text-fna-subtext">
+                  <span className="text-[11px] font-medium text-fna-subtext">
                     {isDeficit ? "Deficit" : "Available Surplus"}
                   </span>
                   {isDeficit && <CriticalBadge label="Critical" tone="error" />}
@@ -370,12 +368,11 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
                   isMasked={isPrivacyMode}
                   size="hero"
                   tone={isDeficit ? "error" : "success"}
-                  className="mt-1"
                 />
               </div>
 
-              <div className="xl:pl-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Savings Rate</span>
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Savings Rate</span>
                 <KeyFigure
                   value={cashFlow.savingsRatePercentage}
                   formatFn={(v) => `${Math.round(v)}`}
@@ -388,7 +385,6 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
                       ? "success"
                       : "default"
                   }
-                  className="mt-1"
                 />
               </div>
             </div>
@@ -449,59 +445,66 @@ export const CashflowWorkspace: React.FC<CashflowWorkspaceProps> = ({
               </div>
             </div>
 
-            <div className="divide-y divide-[#D5DCE8] dark:divide-[#2A3552] border-t border-[#D5DCE8] dark:border-[#2A3552]">
-              <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#F0A44B] shrink-0" />
-                  <div className="min-w-0">
-                    <span className="font-semibold text-fna-text block">Needs</span>
-                    <span className="text-[11px] text-fna-muted tabular-nums">
-                      Target 50% ({formatCurrency(targetNeedsAmt * mult, currency, 0, isPrivacyMode)})
-                    </span>
-                  </div>
-                </div>
-                <div className="text-right shrink-0 tabular-nums">
-                  <span className="font-semibold text-fna-text block">
-                    {needsPct}% · {formatCurrency(effectiveNeeds * mult, currency, 0, isPrivacyMode)}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-px bg-[#D5DCE8] dark:bg-[#25304C] border border-[#D5DCE8] dark:border-[#25304C] rounded-xl overflow-hidden">
+              <div className="p-3 sm:p-3.5 bg-[#EEF1F6] dark:bg-[#101524] space-y-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-fna-text">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#F0A44B] shrink-0" />
+                    Needs
                   </span>
-                  <span className={`text-[11px] font-medium ${needsVar.cls}`}>{needsVar.text}</span>
+                  <span className="text-[11px] font-medium text-fna-subtext tabular-nums">{needsPct}%</span>
+                </div>
+                <KeyFigure
+                  value={effectiveNeeds * mult}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  isMasked={isPrivacyMode}
+                  size="lg"
+                />
+                <div className="flex items-center justify-between gap-1 text-[10px] tabular-nums">
+                  <span className="text-fna-muted">Target 50% ({formatCurrency(targetNeedsAmt * mult, currency, 0, isPrivacyMode)})</span>
+                  <span className={`font-semibold shrink-0 ${needsVar.cls}`}>{needsVar.text}</span>
                 </div>
               </div>
 
-              <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#5148D8] shrink-0" />
-                  <div className="min-w-0">
-                    <span className="font-semibold text-fna-text block">Wants</span>
-                    <span className="text-[11px] text-fna-muted tabular-nums">
-                      Target 30% ({formatCurrency(targetWantsAmt * mult, currency, 0, isPrivacyMode)})
-                    </span>
-                  </div>
-                </div>
-                <div className="text-right shrink-0 tabular-nums">
-                  <span className="font-semibold text-fna-text block">
-                    {wantsPct}% · {formatCurrency(effectiveWants * mult, currency, 0, isPrivacyMode)}
+              <div className="p-3 sm:p-3.5 bg-[#EEF1F6] dark:bg-[#101524] space-y-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-fna-text">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5148D8] shrink-0" />
+                    Wants
                   </span>
-                  <span className={`text-[11px] font-medium ${wantsVar.cls}`}>{wantsVar.text}</span>
+                  <span className="text-[11px] font-medium text-fna-subtext tabular-nums">{wantsPct}%</span>
+                </div>
+                <KeyFigure
+                  value={effectiveWants * mult}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  isMasked={isPrivacyMode}
+                  size="lg"
+                />
+                <div className="flex items-center justify-between gap-1 text-[10px] tabular-nums">
+                  <span className="text-fna-muted">Target 30% ({formatCurrency(targetWantsAmt * mult, currency, 0, isPrivacyMode)})</span>
+                  <span className={`font-semibold shrink-0 ${wantsVar.cls}`}>{wantsVar.text}</span>
                 </div>
               </div>
 
-              <div className="py-2.5 flex items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#16A47B] shrink-0" />
-                  <div className="min-w-0">
-                    <span className="font-semibold text-fna-text block">Savings / Investments</span>
-                    <span className="text-[11px] text-fna-muted tabular-nums">
-                      Target 20% ({formatCurrency(targetSavingsAmt * mult, currency, 0, isPrivacyMode)})
-                    </span>
-                  </div>
-                </div>
-                <div className="text-right shrink-0 tabular-nums">
-                  <span className={`font-semibold block ${isDeficit ? "text-[#D9534F]" : "text-fna-text"}`}>
-                    {savingsPct}% · {isDeficit ? "-" : ""}
-                    {formatCurrency(Math.abs(actualSurplus) * mult, currency, 0, isPrivacyMode)}
+              <div className="p-3 sm:p-3.5 bg-[#EEF1F6] dark:bg-[#101524] space-y-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-fna-text">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#16A47B] shrink-0" />
+                    Savings
                   </span>
-                  <span className={`text-[11px] font-medium ${saveVar.cls}`}>{saveVar.text}</span>
+                  <span className="text-[11px] font-medium text-fna-subtext tabular-nums">{savingsPct}%</span>
+                </div>
+                <KeyFigure
+                  value={Math.abs(actualSurplus) * mult}
+                  formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                  prefix={isDeficit ? "-" : ""}
+                  isMasked={isPrivacyMode}
+                  size="lg"
+                  tone={isDeficit ? "error" : "success"}
+                />
+                <div className="flex items-center justify-between gap-1 text-[10px] tabular-nums">
+                  <span className="text-fna-muted">Target 20% ({formatCurrency(targetSavingsAmt * mult, currency, 0, isPrivacyMode)})</span>
+                  <span className={`font-semibold shrink-0 ${saveVar.cls}`}>{saveVar.text}</span>
                 </div>
               </div>
             </div>

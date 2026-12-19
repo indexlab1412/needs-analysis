@@ -8,6 +8,7 @@ import {
   CalculatedSectionHeader,
   CurrencyInput,
 } from "./workspace/FormField";
+import { KeyFigure } from "./ui/KeyFigure";
 
 export const LoanRefinanceView: React.FC = () => {
   const { profile, currency, isPrivacyMode } = useFinancialStore();
@@ -153,24 +154,38 @@ export const LoanRefinanceView: React.FC = () => {
           title={`Current Loan Cost · ${selectedLoan.description}`}
           subtitle={`${selectedLoan.interestRate}% p.a. · ${tenureYears} yrs remaining`}
         />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552] text-xs tabular-nums">
-          <div className="sm:pr-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 tabular-nums">
+          <div className="min-w-0">
             <span className="text-[11px] text-fna-subtext block">Remaining Principal</span>
-            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-              {formatCurrency(balance, currency, 0, isPrivacyMode)}
-            </span>
+            <KeyFigure
+              value={balance}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              isMasked={isPrivacyMode}
+              size="lg"
+              className="mt-0.5"
+            />
           </div>
-          <div className="sm:px-4">
-            <span className="text-[11px] text-fna-subtext block">Remaining Bank Interest</span>
-            <span className="text-lg font-semibold text-[#D9534F] mt-0.5 block">
-              +{formatCurrency(currentTotalLifetimeInterest, currency, 0, isPrivacyMode)}
-            </span>
+          <div className="min-w-0">
+            <span className="text-[11px] text-fna-subtext block">Bank Interest</span>
+            <KeyFigure
+              value={currentTotalLifetimeInterest}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              prefix="+"
+              isMasked={isPrivacyMode}
+              size="lg"
+              tone="error"
+              className="mt-0.5"
+            />
           </div>
-          <div className="sm:pl-4">
+          <div className="col-span-2 sm:col-span-1 min-w-0">
             <span className="text-[11px] text-fna-subtext block">Total to Clear</span>
-            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-              {formatCurrency(balance + currentTotalLifetimeInterest, currency, 0, isPrivacyMode)}
-            </span>
+            <KeyFigure
+              value={balance + currentTotalLifetimeInterest}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              isMasked={isPrivacyMode}
+              size="lg"
+              className="mt-0.5"
+            />
           </div>
         </div>
       </section>
@@ -179,17 +194,29 @@ export const LoanRefinanceView: React.FC = () => {
         <section className="calc-panel p-4 sm:p-5 space-y-3">
           <CalculatedSectionHeader title="Refinancing Savings" subtitle="Strategy 1" />
           <div className="grid grid-cols-2 gap-3 tabular-nums">
-            <div>
+            <div className="min-w-0">
               <span className="text-[11px] text-fna-subtext block">Total Interest Saved</span>
-              <span className="text-lg font-semibold text-[#16A47B] mt-0.5 block">
-                {formatCurrency(totalInterestSavedFromRefinance, currency, 0, isPrivacyMode)}
-              </span>
+              <KeyFigure
+                value={totalInterestSavedFromRefinance}
+                formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                isMasked={isPrivacyMode}
+                size="lg"
+                tone="success"
+                className="mt-0.5"
+              />
             </div>
-            <div>
-              <span className="text-[11px] text-fna-subtext block">Monthly Payment Drop</span>
-              <span className="text-lg font-semibold text-[#5148D8] dark:text-[#9892F2] mt-0.5 block">
-                -{formatCurrency(monthlySavingsFromRefinance, currency, 0, isPrivacyMode)}/mo
-              </span>
+            <div className="min-w-0">
+              <span className="text-[11px] text-fna-subtext block">Monthly Drop</span>
+              <KeyFigure
+                value={monthlySavingsFromRefinance}
+                formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                prefix="-"
+                suffix="/mo"
+                isMasked={isPrivacyMode}
+                size="lg"
+                tone="indigo"
+                className="mt-0.5"
+              />
             </div>
           </div>
         </section>
@@ -197,20 +224,30 @@ export const LoanRefinanceView: React.FC = () => {
         <section className="calc-panel p-4 sm:p-5 space-y-3">
           <CalculatedSectionHeader title="Early Prepayment Savings" subtitle="Strategy 2" />
           <div className="grid grid-cols-2 gap-3 tabular-nums">
-            <div>
+            <div className="min-w-0">
               <span className="text-[11px] text-fna-subtext block">Years Shaved Off</span>
-              <span className="text-lg font-semibold text-[#16A47B] mt-0.5 block">
-                {earlyPayoffResult.yearsSaved} yrs
-              </span>
+              <KeyFigure
+                value={earlyPayoffResult.yearsSaved}
+                formatFn={(v) => v.toFixed(1)}
+                suffix=" yrs"
+                size="lg"
+                tone="success"
+                className="mt-0.5"
+              />
               <span className="text-[10px] text-fna-muted">
                 Debt-free in {earlyPayoffResult.newPayoffYears} yrs
               </span>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="text-[11px] text-fna-subtext block">Interest Saved</span>
-              <span className="text-lg font-semibold text-[#5148D8] dark:text-[#9892F2] mt-0.5 block">
-                {formatCurrency(earlyPayoffResult.interestSaved, currency, 0, isPrivacyMode)}
-              </span>
+              <KeyFigure
+                value={earlyPayoffResult.interestSaved}
+                formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                isMasked={isPrivacyMode}
+                size="lg"
+                tone="indigo"
+                className="mt-0.5"
+              />
             </div>
           </div>
         </section>

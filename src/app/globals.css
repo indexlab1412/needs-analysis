@@ -406,6 +406,52 @@ body {
   }
 }
 
+/* ========================================================================= */
+/* CONTAINER-WIDTH AUTO-FIT FIGURES & 2x2 BENTO MATRIX                       */
+/* ========================================================================= */
+
+.key-figure-box {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+
+.bento-2x2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #D5DCE8;
+  background-color: #D5DCE8;
+  gap: 1px;
+}
+
+.dark .bento-2x2 {
+  border-color: #25304C;
+  background-color: #25304C;
+}
+
+.bento-cell {
+  background-color: #EEF1F6;
+  padding: 0.875rem 0.75rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+@media (min-width: 640px) {
+  .bento-cell {
+    padding: 1rem 1.25rem;
+  }
+}
+
+.dark .bento-cell {
+  background-color: #101524;
+}
+
 /* Print Styles for FNA Report */
 @media print {
   body {

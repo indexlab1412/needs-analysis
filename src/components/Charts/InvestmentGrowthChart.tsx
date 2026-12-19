@@ -13,6 +13,7 @@ import {
 import { InvestmentTrajectoryPoint, AssetItem } from "@/lib/fna/types";
 import { useFinancialStore } from "@/context/financial-store";
 import { formatCurrency } from "@/lib/utils";
+import { KeyFigure } from "../ui/KeyFigure";
 import { TrendingUp, Sparkles, Plus, Wallet } from "lucide-react";
 
 interface InvestmentGrowthChartProps {
@@ -41,30 +42,42 @@ export const InvestmentGrowthChart: React.FC<InvestmentGrowthChartProps> = ({
     <div className="space-y-4">
       {/* Top Highlight Summary */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        <div className="p-3 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl border border-indigo-100 dark:border-indigo-900">
-          <span className="text-[10px] uppercase font-bold text-indigo-500 block">Monthly DCA Auto-Invest</span>
-          <span className="text-sm sm:text-base font-extrabold text-indigo-700 dark:text-indigo-300 mt-0.5 block">
-            {formatCurrency(totalMonthlyDCA, currency, 0, isPrivacyMode)}/mo
-          </span>
-          <span className="text-[10px] text-indigo-500/80">Across {dcaAssets.length} account(s)</span>
+        <div className="p-3 sm:p-4 bg-[#5148D8]/[0.06] dark:bg-[#5148D8]/15 rounded-xl border border-[#5148D8]/20 min-w-0 space-y-1">
+          <span className="text-[11px] font-medium text-[#5148D8] dark:text-[#9892F2] block">Monthly DCA</span>
+          <KeyFigure
+            value={totalMonthlyDCA}
+            formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+            suffix="/mo"
+            isMasked={isPrivacyMode}
+            size="lg"
+            tone="indigo"
+          />
+          <span className="text-[10px] text-fna-subtext block">Across {dcaAssets.length} account(s)</span>
         </div>
 
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-100 dark:border-emerald-900">
-          <span className="text-[10px] uppercase font-bold text-emerald-600 block">Future Pot at Age {retirementAge}</span>
-          <span className="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5 block">
-            {finalPoint ? formatCurrency(finalPoint.projectedValue, currency, 0, isPrivacyMode) : "$0"}
-          </span>
-          <span className="text-[10px] text-emerald-600/80">
+        <div className="p-3 sm:p-4 bg-[#16A47B]/[0.06] dark:bg-[#16A47B]/15 rounded-xl border border-[#16A47B]/20 min-w-0 space-y-1">
+          <span className="text-[11px] font-medium text-[#16A47B] block">Future Pot (Age {retirementAge})</span>
+          <KeyFigure
+            value={finalPoint ? finalPoint.projectedValue : 0}
+            formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+            isMasked={isPrivacyMode}
+            size="lg"
+            tone="success"
+          />
+          <span className="text-[10px] text-fna-subtext block">
             +{finalPoint ? formatCurrency(finalPoint.totalCompoundedGains, currency, 0, isPrivacyMode) : "$0"} gains
           </span>
         </div>
 
-        <div className="col-span-2 sm:col-span-1 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
-          <span className="text-[10px] uppercase font-bold text-slate-400 block">Your Total Capital In</span>
-          <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mt-0.5 block">
-            {finalPoint ? formatCurrency(finalPoint.totalInvestedPrincipal, currency, 0, isPrivacyMode) : "$0"}
-          </span>
-          <span className="text-[10px] text-slate-400">Cash you personally put in</span>
+        <div className="col-span-2 sm:col-span-1 p-3 sm:p-4 bg-[#EEF1F6] dark:bg-[#101524] rounded-xl border border-[#D5DCE8] dark:border-[#25304C] min-w-0 space-y-1">
+          <span className="text-[11px] font-medium text-fna-subtext block">Your Total Capital In</span>
+          <KeyFigure
+            value={finalPoint ? finalPoint.totalInvestedPrincipal : 0}
+            formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+            isMasked={isPrivacyMode}
+            size="lg"
+          />
+          <span className="text-[10px] text-fna-muted block">Cash you personally put in</span>
         </div>
       </div>
 

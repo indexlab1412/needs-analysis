@@ -269,47 +269,49 @@ export const ProtectionWorkspace: React.FC<ProtectionWorkspaceProps> = ({
           {/* 2. CALCULATION SECOND */}
           <section aria-label="Coverage Summary" className="calc-panel p-4 sm:p-5 space-y-3">
             <CalculatedSectionHeader title="Calculated Coverage Summary" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 xl:gap-0 xl:divide-x xl:divide-[#D5DCE8] dark:xl:divide-[#2A3552] text-xs tabular-nums">
-              <div className="xl:pr-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Liquid Cash Ready</span>
+            <div className="bento-2x2">
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Liquid Cash Ready</span>
                 <KeyFigure
                   value={netWorth.liquidAssets}
                   formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                   isMasked={isPrivacyMode}
                   size="hero"
-                  className="mt-1"
                 />
               </div>
-              <div className="xl:px-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Total Life Cover</span>
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Total Life Cover</span>
                 <KeyFigure
                   value={totalLifeCover}
                   formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                   isMasked={isPrivacyMode}
                   size="hero"
-                  className="mt-1"
                 />
               </div>
-              <div className="xl:px-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block">Total CI Cover</span>
+              <div className="bento-cell">
+                <span className="text-[11px] font-medium text-fna-subtext block">Total CI Cover</span>
                 <KeyFigure
                   value={totalCiCover}
                   formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
                   isMasked={isPrivacyMode}
                   size="hero"
-                  className="mt-1"
                 />
               </div>
-              <div className="xl:pl-4 min-w-0">
-                <span className="text-[11px] text-fna-subtext block mb-1.5">Critical Gaps</span>
-                {criticalCount === 0 ? (
-                  <CriticalBadge label="All Covered" tone="success" />
-                ) : (
+              <div className="bento-cell">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[11px] font-medium text-fna-subtext">Critical Gaps</span>
                   <CriticalBadge
-                    label={`${criticalCount} Critical ${criticalCount === 1 ? "Gap" : "Gaps"}`}
-                    tone="error"
+                    label={criticalCount === 0 ? "Protected" : "Critical"}
+                    tone={criticalCount === 0 ? "success" : "error"}
                   />
-                )}
+                </div>
+                <KeyFigure
+                  value={criticalCount}
+                  formatFn={(v) => `${Math.round(v)}`}
+                  suffix={criticalCount === 1 ? " Gap" : " Gaps"}
+                  size="hero"
+                  tone={criticalCount === 0 ? "success" : "error"}
+                />
               </div>
             </div>
           </section>
@@ -348,30 +350,41 @@ export const ProtectionWorkspace: React.FC<ProtectionWorkspaceProps> = ({
                           {item.coverageRatio}% Covered
                         </span>
                       </div>
-                      <div className="grid grid-cols-3 gap-2 text-xs tabular-nums">
-                        <div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 tabular-nums">
+                        <div className="min-w-0">
                           <span className="text-[10px] text-fna-muted block">Required</span>
-                          <span className="font-medium text-fna-text">
-                            {formatCurrency(item.requiredAmount, currency, 0, isPrivacyMode)}
-                          </span>
+                          <KeyFigure
+                            value={item.requiredAmount}
+                            formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                            isMasked={isPrivacyMode}
+                            size="lg"
+                          />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <span className="text-[10px] text-fna-muted block">Existing</span>
-                          <span className="font-medium text-fna-text">
-                            {formatCurrency(item.existingAmount, currency, 0, isPrivacyMode)}
-                          </span>
+                          <KeyFigure
+                            value={item.existingAmount}
+                            formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                            isMasked={isPrivacyMode}
+                            size="lg"
+                          />
                         </div>
-                        <div>
+                        <div className="col-span-2 sm:col-span-1 min-w-0">
                           <span className="text-[10px] text-fna-muted block">Shortfall</span>
-                          <span
-                            className={`font-semibold ${
-                              item.shortfallAmount > 0 ? "text-[#D9534F]" : "text-[#16A47B]"
-                            }`}
-                          >
-                            {item.shortfallAmount > 0
-                              ? `-${formatCurrency(item.shortfallAmount, currency, 0, isPrivacyMode)}`
-                              : "Covered"}
-                          </span>
+                          {item.shortfallAmount > 0 ? (
+                            <KeyFigure
+                              value={item.shortfallAmount}
+                              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                              prefix="-"
+                              isMasked={isPrivacyMode}
+                              size="lg"
+                              tone="error"
+                            />
+                          ) : (
+                            <span className="text-base sm:text-lg font-bold text-[#16A47B] block leading-tight">
+                              Covered
+                            </span>
+                          )}
                         </div>
                       </div>
                       <p className="text-[11px] text-fna-subtext leading-relaxed">

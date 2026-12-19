@@ -11,7 +11,6 @@ interface FinancialMetricCardProps {
   prefix?: string;
   suffix?: string;
   isMasked?: boolean;
-  /** Fallback text when not backed by a single numeric figure (e.g., "3 Goals") */
   value?: string;
   description: string;
   descriptionTitle?: string;
@@ -54,40 +53,38 @@ export const FinancialMetricCard: React.FC<FinancialMetricCardProps> = ({
     <button
       type="button"
       onClick={onClick}
-      className="surface-card fin-card-interactive p-3.5 sm:p-4 text-left flex flex-col justify-between gap-2.5 w-full min-w-0 cursor-pointer group"
+      className="surface-card fin-card-interactive p-3 sm:p-4 lg:p-5 text-left flex flex-col justify-between gap-2 w-full min-w-0 cursor-pointer group"
     >
-      <div className="flex items-center justify-between gap-2 w-full">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${TONE_ICON_BG[tone]}`}>
+      <div className="flex items-center justify-between gap-1.5 w-full">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          <span className={`w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center shrink-0 ${TONE_ICON_BG[tone]}`}>
             <Icon className="w-3.5 h-3.5" />
           </span>
-          <span className="text-[11px] font-medium text-fna-subtext truncate">{label}</span>
+          <span className="text-[11px] sm:text-xs font-medium text-fna-subtext truncate">{label}</span>
         </div>
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           <span className={`relative w-1.5 h-1.5 rounded-full ${TONE_DOT[tone]}`} />
           <ChevronRight className="w-3.5 h-3.5 text-fna-muted opacity-70 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
         </div>
       </div>
 
-      {/* Full-width key figure block (adaptive sizing prevents truncation on millions) */}
-      <div className="w-full min-w-0 space-y-1">
-        <div className="w-full overflow-hidden">
-          {typeof numericValue === "number" && formatFn ? (
-            <KeyFigure
-              value={numericValue}
-              formatFn={formatFn}
-              prefix={prefix}
-              suffix={suffix}
-              isMasked={isMasked}
-              size="hero"
-              tone={tone === "error" ? "error" : "default"}
-            />
-          ) : (
-            <div className="text-xl sm:text-2xl font-bold tracking-tight tabular-nums text-fna-text leading-tight">
-              {value}
-            </div>
-          )}
-        </div>
+      {/* Full-width auto-fitted key figure */}
+      <div className="w-full min-w-0 space-y-1 pt-0.5">
+        {typeof numericValue === "number" && formatFn ? (
+          <KeyFigure
+            value={numericValue}
+            formatFn={formatFn}
+            prefix={prefix}
+            suffix={suffix}
+            isMasked={isMasked}
+            size="hero"
+            tone={tone === "error" ? "error" : "default"}
+          />
+        ) : (
+          <div className="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-fna-text leading-tight">
+            {value}
+          </div>
+        )}
         <p
           title={descriptionTitle}
           className="text-[11px] text-fna-subtext leading-snug line-clamp-2"

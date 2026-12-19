@@ -44,7 +44,7 @@ export const FinancialSnapshot: React.FC = () => {
   return (
     <section
       aria-label="Financial Snapshot"
-      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5"
+      className="grid grid-cols-2 gap-2.5 sm:gap-3.5"
     >
       <FinancialMetricCard
         label="Monthly Cashflow"
@@ -88,7 +88,9 @@ export const FinancialSnapshot: React.FC = () => {
 
       <FinancialMetricCard
         label="Life Goals"
-        value={`${computedGoals.length} ${computedGoals.length === 1 ? "Goal" : "Goals"}`}
+        numericValue={computedGoals.length}
+        formatFn={(val) => `${Math.round(val)}`}
+        suffix={computedGoals.length === 1 ? " Goal" : " Goals"}
         description={goalsDescription}
         icon={Target}
         tone={

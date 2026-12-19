@@ -9,6 +9,7 @@ import {
   CalculatedSectionHeader,
   CurrencyInput,
 } from "./workspace/FormField";
+import { KeyFigure } from "./ui/KeyFigure";
 import { Plus, Trash2, Scissors } from "lucide-react";
 import {
   PieChart as RechartsPie,
@@ -236,33 +237,47 @@ export const ExpenseTrackerView: React.FC = () => {
           subtitle={`${needsPct}% Needs · ${wantsPct}% Wants · ${savingsPct}% Surplus`}
         />
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552] text-xs tabular-nums">
-          <div className="sm:pr-4">
-            <span className="text-[11px] text-fna-subtext block">Total Needs</span>
-            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-              {formatCurrency(needsSpend, currency, 0, isPrivacyMode)}
-            </span>
+        <div className="bento-2x2">
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">Total Needs</span>
+            <KeyFigure
+              value={needsSpend}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              isMasked={isPrivacyMode}
+              size="hero"
+            />
           </div>
-          <div className="sm:px-4">
-            <span className="text-[11px] text-fna-subtext block">Total Wants</span>
-            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-              {formatCurrency(wantsSpend, currency, 0, isPrivacyMode)}
-            </span>
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">Total Wants</span>
+            <KeyFigure
+              value={wantsSpend}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              isMasked={isPrivacyMode}
+              size="hero"
+            />
           </div>
-          <div className="sm:px-4">
-            <span className="text-[11px] text-fna-subtext block">Total Expenses</span>
-            <span className="text-lg font-semibold text-[#C77E20] dark:text-[#F0A44B] mt-0.5 block">
-              {formatCurrency(cashFlow.totalMonthlyExpenses, currency, 0, isPrivacyMode)}
-            </span>
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">Total Expenses</span>
+            <KeyFigure
+              value={cashFlow.totalMonthlyExpenses}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              isMasked={isPrivacyMode}
+              size="hero"
+              tone="warning"
+            />
           </div>
-          <div className="sm:pl-4">
-            <span className="text-[11px] text-fna-subtext block">
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">
               {isDeficit ? "Monthly Deficit" : "Remaining Surplus"}
             </span>
-            <span className={`text-lg font-semibold mt-0.5 block ${isDeficit ? "text-[#D9534F]" : "text-[#16A47B]"}`}>
-              {isDeficit ? "-" : ""}
-              {formatCurrency(Math.abs(surplus), currency, 0, isPrivacyMode)}
-            </span>
+            <KeyFigure
+              value={Math.abs(surplus)}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              prefix={isDeficit ? "-" : ""}
+              isMasked={isPrivacyMode}
+              size="hero"
+              tone={isDeficit ? "error" : "success"}
+            />
           </div>
         </div>
       </section>

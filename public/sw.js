@@ -1,5 +1,5 @@
 // Service Worker for Financial Needs Analysis Pro (FNA Pro)
-const CACHE_VERSION = "fna-pro-cache-v4";
+const CACHE_VERSION = "fna-pro-cache-v5";
 
 const PRECACHE_RESOURCES = [
   "/",

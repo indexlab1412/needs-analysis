@@ -11,6 +11,7 @@ import {
   CurrencyInput,
   PercentInput,
 } from "./workspace/FormField";
+import { KeyFigure } from "./ui/KeyFigure";
 
 const UNI_PRESETS: Record<EducationDestinationPreset, { label: string; todayCost: number }> = {
   local_public: { label: "Local Public Uni (NUS/NTU/SMU)", todayCost: 45000 },
@@ -256,24 +257,38 @@ export const EducationPlannerView: React.FC = () => {
       {children.length > 0 && (
         <section aria-label="Total Education Summary" className="calc-panel p-4 sm:p-5 space-y-3">
           <CalculatedSectionHeader title="Combined University Funding Summary" />
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0 sm:divide-x sm:divide-[#D5DCE8] dark:sm:divide-[#2A3552] text-xs tabular-nums">
-            <div className="sm:pr-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 tabular-nums">
+            <div className="min-w-0">
               <span className="text-[11px] text-fna-subtext block">Total Future Cost</span>
-              <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                {formatCurrency(totalFutureCost, currency, 0, isPrivacyMode)}
-              </span>
+              <KeyFigure
+                value={totalFutureCost}
+                formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                isMasked={isPrivacyMode}
+                size="lg"
+                className="mt-0.5"
+              />
             </div>
-            <div className="sm:px-4">
-              <span className="text-[11px] text-fna-subtext block">Total Funds Earmarked</span>
-              <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-                {formatCurrency(totalSaved, currency, 0, isPrivacyMode)}
-              </span>
+            <div className="min-w-0">
+              <span className="text-[11px] text-fna-subtext block">Total Earmarked</span>
+              <KeyFigure
+                value={totalSaved}
+                formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                isMasked={isPrivacyMode}
+                size="lg"
+                className="mt-0.5"
+              />
             </div>
-            <div className="sm:pl-4">
+            <div className="col-span-2 sm:col-span-1 min-w-0">
               <span className="text-[11px] text-fna-subtext block">Combined Monthly DCA</span>
-              <span className="text-lg font-semibold text-[#16A47B] mt-0.5 block">
-                {formatCurrency(totalMonthlyDca, currency, 0, isPrivacyMode)}/mo
-              </span>
+              <KeyFigure
+                value={totalMonthlyDca}
+                formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+                suffix="/mo"
+                isMasked={isPrivacyMode}
+                size="lg"
+                tone="success"
+                className="mt-0.5"
+              />
             </div>
           </div>
         </section>

@@ -13,6 +13,7 @@ import {
 import { LoanRundownPoint, LiabilityItem } from "@/lib/fna/types";
 import { useFinancialStore } from "@/context/financial-store";
 import { formatCurrency } from "@/lib/utils";
+import { KeyFigure } from "../ui/KeyFigure";
 import { Building2, CalendarCheck, Percent, ArrowDownRight } from "lucide-react";
 
 interface LoanRundownChartProps {
@@ -54,28 +55,38 @@ export const LoanRundownChart: React.FC<LoanRundownChartProps> = ({
     <div className="space-y-4">
       {/* Top Loan Summary Chips */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        <div className="p-3 bg-rose-50 dark:bg-rose-950/40 rounded-2xl border border-rose-100 dark:border-rose-900">
-          <span className="text-[10px] uppercase font-bold text-rose-500 block">Total Outstanding Debt</span>
-          <span className="text-sm sm:text-base font-extrabold text-rose-700 dark:text-rose-300 mt-0.5 block">
-            {formatCurrency(totalBalance, currency, 0, isPrivacyMode)}
-          </span>
-          <span className="text-[10px] text-rose-500/80">{liabilities.length} active loan(s)</span>
+        <div className="p-3 sm:p-4 bg-[#D9534F]/[0.06] dark:bg-[#D9534F]/15 rounded-xl border border-[#D9534F]/20 min-w-0 space-y-1">
+          <span className="text-[11px] font-medium text-[#D9534F] block">Outstanding Debt</span>
+          <KeyFigure
+            value={totalBalance}
+            formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+            isMasked={isPrivacyMode}
+            size="lg"
+            tone="error"
+          />
+          <span className="text-[10px] text-fna-subtext block">{liabilities.length} active loan(s)</span>
         </div>
 
-        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-100 dark:border-emerald-900">
-          <span className="text-[10px] uppercase font-bold text-emerald-600 block">Debt-Free Milestone</span>
-          <span className="text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300 mt-0.5 block">
-            Age {debtFreeAge}
-          </span>
-          <span className="text-[10px] text-emerald-600/80">In ~{yearsToFreedom} years</span>
+        <div className="p-3 sm:p-4 bg-[#16A47B]/[0.06] dark:bg-[#16A47B]/15 rounded-xl border border-[#16A47B]/20 min-w-0 space-y-1">
+          <span className="text-[11px] font-medium text-[#16A47B] block">Debt-Free Milestone</span>
+          <KeyFigure
+            value={debtFreeAge}
+            formatFn={(v) => `Age ${Math.round(v)}`}
+            size="lg"
+            tone="success"
+          />
+          <span className="text-[10px] text-fna-subtext block">In ~{yearsToFreedom} years</span>
         </div>
 
-        <div className="col-span-2 sm:col-span-1 p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-700">
-          <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Lifetime Interest</span>
-          <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 mt-0.5 block">
-            {formatCurrency(totalLifetimeInterest, currency, 0, isPrivacyMode)}
-          </span>
-          <span className="text-[10px] text-slate-400">Total borrowing cost</span>
+        <div className="col-span-2 sm:col-span-1 p-3 sm:p-4 bg-[#EEF1F6] dark:bg-[#101524] rounded-xl border border-[#D5DCE8] dark:border-[#25304C] min-w-0 space-y-1">
+          <span className="text-[11px] font-medium text-fna-subtext block">Lifetime Interest</span>
+          <KeyFigure
+            value={totalLifetimeInterest}
+            formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+            isMasked={isPrivacyMode}
+            size="lg"
+          />
+          <span className="text-[10px] text-fna-muted block">Total borrowing cost</span>
         </div>
       </div>
 

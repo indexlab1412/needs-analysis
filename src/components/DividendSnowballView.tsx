@@ -12,6 +12,7 @@ import {
 } from "@/lib/fna/snowball-engine";
 import { formatCurrency, generateId } from "@/lib/utils";
 import { NumericInput } from "./ui/NumericInput";
+import { KeyFigure } from "./ui/KeyFigure";
 import {
   AreaChart,
   Area,
@@ -558,40 +559,55 @@ export const DividendSnowballView: React.FC = () => {
           </h3>
           <span className="text-[10px] font-medium text-fna-muted">Calculated · Read-Only</span>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 lg:divide-x lg:divide-[#D5DCE8] dark:lg:divide-[#2A3552] tabular-nums">
-          <div className="lg:pr-4">
-            <span className="text-[11px] text-fna-subtext block">Portfolio Value</span>
-            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-              {formatCurrency(portfolioMetrics.totalValue, currency, 0, isPrivacyMode)}
-            </span>
+        <div className="bento-2x2">
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">Portfolio Value</span>
+            <KeyFigure
+              value={portfolioMetrics.totalValue}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              isMasked={isPrivacyMode}
+              size="hero"
+            />
             <span className={`text-[11px] font-medium ${portfolioMetrics.totalGainLoss >= 0 ? "text-[#16A47B]" : "text-[#D9534F]"}`}>
               {portfolioMetrics.totalGainLoss >= 0 ? "+" : ""}
               {formatCurrency(portfolioMetrics.totalGainLoss, currency, 0, isPrivacyMode)} ({portfolioMetrics.totalGainLossPercent}%)
             </span>
           </div>
-          <div className="lg:px-4">
-            <span className="text-[11px] text-fna-subtext block">Annual Dividends</span>
-            <span className="text-lg font-semibold text-[#16A47B] mt-0.5 block">
-              {formatCurrency(portfolioMetrics.annualDividends, currency, 0, isPrivacyMode)}/yr
-            </span>
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">Annual Dividends</span>
+            <KeyFigure
+              value={portfolioMetrics.annualDividends}
+              formatFn={(v) => formatCurrency(v, currency, 0, isPrivacyMode)}
+              suffix="/yr"
+              isMasked={isPrivacyMode}
+              size="hero"
+              tone="success"
+            />
             <span className="text-[11px] text-fna-muted">
               +{formatCurrency(portfolioMetrics.monthlyDividends, currency, 0, isPrivacyMode)}/mo
             </span>
           </div>
-          <div className="lg:px-4">
-            <span className="text-[11px] text-fna-subtext block">Yield / Yield on Cost</span>
-            <span className="text-lg font-semibold text-fna-text mt-0.5 block">
-              {portfolioMetrics.portfolioYield}%
-            </span>
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">Dividend Yield</span>
+            <KeyFigure
+              value={portfolioMetrics.portfolioYield}
+              formatFn={(v) => v.toFixed(2)}
+              suffix="%"
+              size="hero"
+            />
             <span className="text-[11px] text-fna-muted">
               YoC: {portfolioMetrics.portfolioYieldOnCost}%
             </span>
           </div>
-          <div className="lg:pl-4">
-            <span className="text-[11px] text-fna-subtext block">Retirement Coverage</span>
-            <span className="text-lg font-semibold text-[#5148D8] dark:text-[#9892F2] mt-0.5 block">
-              {retirementCoverage.coveragePercent}%
-            </span>
+          <div className="bento-cell">
+            <span className="text-[11px] font-medium text-fna-subtext block">Retirement Coverage</span>
+            <KeyFigure
+              value={retirementCoverage.coveragePercent}
+              formatFn={(v) => `${Math.round(v)}`}
+              suffix="%"
+              size="hero"
+              tone="indigo"
+            />
             <span className="text-[11px] text-fna-muted">
               at Age {profile.targetRetirementAge || 62}
             </span>
